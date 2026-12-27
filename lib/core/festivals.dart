@@ -55,6 +55,7 @@ class Festivals {
     final tithi = t.at(sunrise)[0];
     final nak = t.nakshatraAt(sunrise);
     final monthDay = md.$2;
+    final wd = Tithi.local(sunrise).weekday;
     final out = <Mark>[];
 
     if (sign == 9 && monthDay == 1) {
@@ -77,6 +78,44 @@ class Festivals {
       out.add(const Mark('TRISHUL', 'Maha Shivaratri', true, Tone.festival));
     } else if (sign == 5 && tithi == 1) {
       out.add(const Mark('KOLAM', 'Navaratri begins', true, Tone.festival));
+    }
+
+    // Tamil solar-month festivals and vrathams (weekday: 1 Mon .. 7 Sun).
+    if (sign == 0 && monthDay == 1) {
+      out.add(const Mark('PUTHANDU', 'Puthandu (Tamil New Year)', true, Tone.festival));
+    }
+    if (sign == 0 && tithi == 15) {
+      out.add(const Mark('CHITRA_POURNAMI', 'Chitra Pournami', true, Tone.festival));
+    }
+    if (sign == 1 && nak == 15) {
+      out.add(const Mark('VAIKASI_VISAKAM', 'Vaikasi Visakam', true, Tone.festival));
+    }
+    if (sign == 3 && nak == 10) {
+      out.add(const Mark('AADI_POORAM', 'Aadi Pooram', true, Tone.festival));
+    }
+    if (sign == 3 && wd == 5) {
+      out.add(const Mark('AADI_VELLI', 'Aadi Velli', false, Tone.fast));
+    }
+    if (sign == 9 && nak == 7) {
+      out.add(const Mark('THAI_POOSAM', 'Thai Poosam', true, Tone.festival));
+    }
+    if (sign == 9 && tithi == 30) {
+      out.add(const Mark('THAI_AMAVASAI', 'Thai Amavasai', false, Tone.fast));
+    }
+    if (sign == 5 && wd == 6) {
+      out.add(const Mark('PURATTASI_SATURDAY', 'Purattasi Saturday', false, Tone.fast));
+    }
+    if (sign == 7 && wd == 1) {
+      out.add(const Mark('KARTHIGAI_SOMAVARAM', 'Karthigai Somavaram', false, Tone.fast));
+    }
+    if (sign == 8 && tithi == 11) {
+      out.add(const Mark('VAIKUNTA_EKADASI', 'Vaikunta Ekadasi', true, Tone.festival));
+    }
+    if (sign == 8 && nak == 18) {
+      out.add(const Mark('HANUMAN_JAYANTHI', 'Hanuman Jayanthi', true, Tone.festival));
+    }
+    if (sign == 8 && nak == 5) {
+      out.add(const Mark('THIRUVATHIRAI', 'Thiruvathirai', true, Tone.festival));
     }
 
     final navaratri = sign == 5 || sign == 6;

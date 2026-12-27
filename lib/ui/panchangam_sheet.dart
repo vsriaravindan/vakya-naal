@@ -4,6 +4,7 @@ import '../core/dinam_controller.dart';
 import '../core/festivals.dart';
 import '../core/jyotisha.dart';
 import '../core/l10n.dart';
+import '../core/models.dart';
 import '../core/names.dart';
 import '../core/panchangam.dart';
 import '../core/tithi.dart';
@@ -33,6 +34,31 @@ class _PanchangamSheet extends StatefulWidget {
 
 class _PanchangamSheetState extends State<_PanchangamSheet> {
   bool _sunset = true;
+
+  Future<void> _addToVratham(BuildContext context, DinamController c, Mark m, int dayTithi) async {
+    final name = m.name;
+    if (c.prefs.observances.any((o) => o.name == name)) {
+      showToast(context, tr('Already in Vratham'));
+      return;
+    }
+    final tithis = switch (m.id) {
+      'BULL' => [13, 28],
+      'EKADASI' || 'VAIKUNTA_EKADASI' => [11, 26],
+      'MOON_FULL' || 'CHITRA_POURNAMI' => [15],
+      'MOON_NEW' || 'THAI_AMAVASAI' => [30],
+      _ => [dayTithi],
+    };
+    final o = Observance(
+      id: '${DateTime.now().microsecondsSinceEpoch}',
+      name: name,
+      tithis: [...tithis]..sort(),
+      wallpaperUri: '',
+      restoreUri: '',
+      enabled: true,
+    );
+    await c.addObservance(o);
+    if (context.mounted) showToast(context, tr('Added to Vratham'));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -278,7 +304,25 @@ class _PanchangamSheetState extends State<_PanchangamSheet> {
                                             style: sansStyle(14, color: p.ink, weight: m.major ? FontWeight.w700 : FontWeight.w500),
                                           ),
                                         ),
-                                        if (m.major) Pill('Festival', tone: 'gold', dense: true, fontSize: 11),
+                                        if (m.major) ...[
+                                          Pill('Festival', tone: 'gold', dense: true, fontSize: 11),
+                                          const SizedBox(width: 6),
+                                        ] else
+                                          const SizedBox(width: 6),
+                                        GestureDetector(
+                                          key: ValueKey('add_mark_${m.id}'),
+                                          behavior: HitTestBehavior.opaque,
+                                          onTap: () => _addToVratham(context, c, m, th[0]),
+                                          child: Container(
+                                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                                            decoration: BoxDecoration(
+                                              color: p.paperDeep,
+                                              borderRadius: BorderRadius.circular(14),
+                                              border: Border.all(color: p.line),
+                                            ),
+                                            child: Txt('+ Vratham', style: sansStyle(10.5, color: p.inkSoft, weight: FontWeight.w600)),
+                                          ),
+                                        ),
                                       ],
                                     ),
                                   ),

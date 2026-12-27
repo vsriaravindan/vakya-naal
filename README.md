@@ -16,12 +16,12 @@ The mark is a golden sun rising above a cream palm-leaf manuscript
 | | |
 | --- | --- |
 | Android package | `app.vakyanaal.calendar` (installs alongside other apps) |
-| Version | 1.1.0+2 |
+| Version | 1.2.0+3 |
 | Stack | Flutter 3.50.2 / Dart 3.14.2; thin Kotlin layer for alarms, receivers, wallpaper and notifications |
 | Android | minSdk 26, targetSdk 35, compileSdk 36 |
 | Permissions | `SET_WALLPAPER`, `RECEIVE_BOOT_COMPLETED`, `POST_NOTIFICATIONS`, `READ_MEDIA_IMAGES`, `READ_EXTERNAL_STORAGE` (≤ API 32) — **no `INTERNET`** |
 | Model | Vakya (Vakyakarana with Laghuprakasika by Sundararaja, 1962); tables 50 KB; no Swiss Ephemeris data |
-| Tests | 90 Dart tests (`flutter test test/`) + Android API 34 emulator e2e flow |
+| Tests | 105 Dart tests (`flutter test test/`) + Android API 34 emulator e2e flow |
 
 [![android-e2e](https://github.com/vsriaravindan/vakya-naal/actions/workflows/android-e2e.yml/badge.svg)](https://github.com/vsriaravindan/vakya-naal/actions/workflows/android-e2e.yml)
 
@@ -30,16 +30,16 @@ The mark is a golden sun rising above a cream palm-leaf manuscript
 | Check | Result |
 | --- | --- |
 | `flutter analyze` | 0 issues |
-| `flutter test test/` | **90/90 passed** — 38 engine, 29 core, 9 controller, 8 widget, 6 Tamil localization/UI |
+| `flutter test test/` | **105/105 passed** — 38 engine, 29 core, 9 controller, 8 app, 7 Tamil localization/UI, 14 new-feature tests |
 | Vakyakarana book examples | Sun, Moon, Rahu, Ketu, Mars, Venus, precession, Rasimanas and Lagna (Ex. 2, 3, 5, 7, 8, 15, 16, 22, 23, 24) match the book's worked answers within its own rounding |
 | Engine vs PyJHora 5.0.8.5 `vakya_panchanga` | 13 panchanga cases (1900–2149): tithi, nakshatra, yoga, karana exact; nine graha signs exact, degrees ≤ 0.002°; Lagna ≤ 0.01°; Vakya sunrise/sunset within 1 minute. 3 birth charts: Rasi ≤ 0.01°, Navamsa exact, Moon nakshatra/pada exact, Vimshottari (Vakya year) lords and dates, BAV & SAV exact |
-| `flutter build apk --release` | built, 51.9 MB (51,948,073 bytes); sha256 `90195017d6f68eb8add6bcdb26004a3624677c86dce7e9186723f25afdced473` |
-| Release manifest | `app.vakyanaal.calendar`, label **Vakya Naal** (Tamil launcher label **வாக்கிய நாள்**), versionName `1.1.0`, versionCode `2`, targetSdk 35, compileSdk 36; permissions SET_WALLPAPER, READ_EXTERNAL_STORAGE (≤32), RECEIVE_BOOT_COMPLETED, READ_MEDIA_IMAGES, POST_NOTIFICATIONS — **no `INTERNET`** |
+| `flutter build apk --release` | built, 52.6 MB (52,558,673 bytes); sha256 `f15e4e23724db741b32731c1c7337272d781454bdff2e710b5a255460f61509a` |
+| Release manifest | `app.vakyanaal.calendar`, label **Vakya Naal** (Tamil launcher label **வாக்கிய நாள்**), versionName `1.2.0`, versionCode `3`, targetSdk 35, compileSdk 36; permissions SET_WALLPAPER, READ_EXTERNAL_STORAGE (≤32), RECEIVE_BOOT_COMPLETED, READ_MEDIA_IMAGES, POST_NOTIFICATIONS — **no `INTERNET`** |
 | CI `unit` job + `e2e` job (Android API 34 emulator) | **green** — [run 52104297362](https://github.com/vsriaravindan/vakya-naal/actions/runs/52104297362) on commit `1f663f2` (attempt 2 after the known live-binding hang); 55 captures (startup + 54 checkpoints, including 14 Tamil screens), real WallpaperManager apply + restore, `DailyReceiver` + `ChandraAlertReceiver` registered for `app.vakyanaal.calendar`, `vakyanaal_state.json` written by a normal launch, no crash lines in logcat |
 
 Screens from the emulator run are committed under [`shots/e2e/`](shots/e2e)
-(55 in-app rendered captures: startup frame + 54 checkpoints, including 14
-Tamil screens). Release notes: [`docs/RELEASE-1.1.0.md`](docs/RELEASE-1.1.0.md).
+(64 in-app rendered captures: startup frame + 63 checkpoints, including 14
+Tamil screens and the 1.2 features). Release notes: [`docs/RELEASE-1.2.0.md`](docs/RELEASE-1.2.0.md).
 Full method and sources: [`docs/DATA.md`](docs/DATA.md).
 
 ## Vakya vs Drik — what changes
@@ -90,6 +90,13 @@ Five navigation tabs:
   (location, panchangam basis, appearance, **app language English / தமிழ்**,
   notifications) and About & sources.
 
+Porutham marriage matching (ten poruthams + Kuja dosha), muhurta finder for
+seven purposes, home-screen widget, optional morning panchangam and personal
+transit alerts, shareable Jathagam and monthly panchangam cards (image/PDF),
+JSON backup/restore, 12 added Tamil festivals with filters and “+ Vratham”,
+elder-friendly mode, good-time-now banner, Today date picker and Namakaranam
+name letters — all computed with the Vakya model.
+
 Full Tamil interface: switch English / தமிழ் in More → App language; every tab,
 sheet, dialog, picker, panchangam/jathagam term, reading sentence, alert and
 notification follows, the choice is persisted, Tamil month/weekday names and
@@ -111,7 +118,7 @@ cd /home/ubuntu/projects/vakya-naal
 
 flutter pub get
 flutter analyze                 # 0 issues
-flutter test test/              # 90 tests
+flutter test test/              # 105 tests
 
 flutter build apk --debug       # build/app/outputs/flutter-apk/app-debug.apk
 flutter build apk --release     # build/app/outputs/flutter-apk/app-release.apk

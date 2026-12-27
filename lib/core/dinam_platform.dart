@@ -16,6 +16,15 @@ abstract class DinamPlatform {
   Future<void> syncState(String stateJson);
   Future<bool> requestNotificationPermission();
   Future<String?> pickImageFile(String filesDir);
+
+  /// Shares a rendered card as image or converts it to a one-page PDF first.
+  Future<String> shareCard(String path, {bool asPdf = false});
+
+  /// Writes the backup JSON to a file and opens the share sheet.
+  Future<String> exportBackup(String json);
+
+  /// Opens the system document picker and returns the chosen backup text.
+  Future<String?> importBackup();
 }
 
 class NativeDinamPlatform implements DinamPlatform {
@@ -90,6 +99,25 @@ class NativeDinamPlatform implements DinamPlatform {
   }
 
   @override
+  Future<String> shareCard(String path, {bool asPdf = false}) =>
+      _str('shareCard', {'path': path, 'pdf': asPdf});
+
+  @override
+  Future<String> exportBackup(String json) =>
+      _str('exportBackup', {'json': json});
+
+  @override
+  Future<String?> importBackup() async {
+    try {
+      return await _ch.invokeMethod<String>('importBackup');
+    } on MissingPluginException {
+      return null;
+    } on PlatformException {
+      return null;
+    }
+  }
+
+  @override
   Future<String?> pickImageFile(String filesDir) async {
     final XFile? picked = await _picker.pickImage(
       source: ImageSource.gallery,
@@ -123,6 +151,10 @@ class FakeDinamPlatform implements DinamPlatform {
   int chandraChecks = 0;
   bool permissionGranted = true;
   String? nextPickedImage;
+  final List<String> sharedCards = [];
+  final List<bool> sharedAsPdf = [];
+  String exportedBackup = '';
+  String? nextBackupImport;
 
   @override
   Future<String> applyWallpaper(String path, {required bool manual}) async {
@@ -156,4 +188,20 @@ class FakeDinamPlatform implements DinamPlatform {
 
   @override
   Future<String?> pickImageFile(String filesDir) async => nextPickedImage;
+
+  @override
+  Future<String> shareCard(String path, {bool asPdf = false}) async {
+    sharedCards.add(path);
+    sharedAsPdf.add(asPdf);
+    return 'Shared';
+  }
+
+  @override
+  Future<String> exportBackup(String json) async {
+    exportedBackup = json;
+    return 'Backup ready';
+  }
+
+  @override
+  Future<String?> importBackup() async => nextBackupImport;
 }

@@ -35,6 +35,19 @@ object TithiNative {
     private const val BASE_MS = -631152000000L // 1950-01-01T00:00:00Z
     private const val BASE_MIN = BASE_MS / 60000L
 
+    private val tithiNamesEn = arrayOf(
+        "Pratipada", "Dwitiya", "Tritiya", "Chaturthi", "Panchami", "Shashthi", "Saptami",
+        "Ashtami", "Navami", "Dasami", "Ekadasi", "Dwadasi", "Trayodasi", "Chaturdasi", "Pournami",
+        "Pratipada", "Dwitiya", "Tritiya", "Chaturthi", "Panchami", "Shashthi", "Saptami",
+        "Ashtami", "Navami", "Dasami", "Ekadasi", "Dwadasi", "Trayodasi", "Chaturdasi", "Amavasya",
+    )
+    private val tithiNamesTa = arrayOf(
+        "பிரதமை", "துவிதியை", "திருதியை", "சதுர்த்தி", "பஞ்சமி", "சஷ்டி", "சப்தமி",
+        "அஷ்டமி", "நவமி", "தசமி", "ஏகாதசி", "துவாதசி", "திரயோதசி", "சதுர்தசி", "பௌர்ணமி",
+        "பிரதமை", "துவிதியை", "திருதியை", "சதுர்த்தி", "பஞ்சமி", "சஷ்டி", "சப்தமி",
+        "அஷ்டமி", "நவமி", "தசமி", "ஏகாதசி", "துவாதசி", "திரயோதசி", "சதுர்தசி", "அமாவாசை",
+    )
+
     val signs = arrayOf(
         "Mesham", "Rishabam", "Mithunam", "Kadagam", "Simmam", "Kanni",
         "Thulaam", "Vrichigam", "Dhanusu", "Makaram", "Kumbam", "Meenam",
@@ -237,5 +250,10 @@ object TithiNative {
         c.set(Calendar.SECOND, 0)
         c.set(Calendar.MILLISECOND, 0)
         return c.timeInMillis
+    }
+
+    fun tithiName(n: Int, ta: Boolean): String {
+        val i = (n - 1).coerceIn(0, 29)
+        return if (ta) tithiNamesTa[i] else tithiNamesEn[i]
     }
 }

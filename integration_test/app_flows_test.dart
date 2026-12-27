@@ -6,6 +6,7 @@ import 'dart:ui' as ui;
 import 'package:vakya_naal/core/dinam_controller.dart';
 import 'package:vakya_naal/core/dinam_platform.dart';
 import 'package:vakya_naal/core/models.dart';
+import 'package:vakya_naal/core/porutham.dart';
 import 'package:vakya_naal/core/prefs_store.dart';
 import 'package:vakya_naal/ui/home_shell.dart';
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
@@ -53,6 +54,15 @@ class _E2EPlatform implements DinamPlatform {
 
   @override
   Future<String?> pickImageFile(String filesDir) => _real.pickImageFile(filesDir);
+
+  @override
+  Future<String> shareCard(String path, {bool asPdf = false}) => _real.shareCard(path, asPdf: asPdf);
+
+  @override
+  Future<String> exportBackup(String json) => _real.exportBackup(json);
+
+  @override
+  Future<String?> importBackup() => _real.importBackup();
 }
 
 /// Fails fast with a readable message if a pump never completes (for example
@@ -587,9 +597,117 @@ void main() {
     await shot('54_add_observance_tamil');
     await tapText('ரத்து');
 
+
+    // ------------------------------------------------------ new features 2.3
+    await tapKey('tab_4');
+    await withTimeout(tester.ensureVisible(find.byKey(const ValueKey('lang_en'))), 'ensureVisible lang_en', seconds: 15);
+    await settle();
+    await tapKey('lang_en');
+    expect(c.prefs.lang, 'en');
+    await c.setMatchPerson(
+      boy: true,
+      person: const MatchPerson(name: 'Karthik', ms: 0, moonSign: 4, nakshatra: 12, place: 'Madurai', lat: 0, lon: 0),
+    );
+    await c.setMatchPerson(
+      boy: false,
+      person: const MatchPerson(name: 'Anitha', ms: 0, moonSign: 1, nakshatra: 3, place: 'Madurai', lat: 0, lon: 0),
+    );
+    await settle();
+
+    // Porutham (marriage matching).
+    await withTimeout(tester.ensureVisible(find.byKey(const ValueKey('more_porutham'))), 'ensureVisible porutham', seconds: 15);
+    await settle();
+    await tapKey('more_porutham');
+    expect(find.text('Porutham score'), findsOneWidget);
+    await shot('55_porutham');
+    await tapKey('overlay_back');
+
+    // Muhurta finder.
+    await withTimeout(tester.ensureVisible(find.byKey(const ValueKey('more_muhurta_finder'))), 'ensureVisible muhurta finder', seconds: 15);
+    await settle();
+    await tapKey('more_muhurta_finder');
+    expect(find.text('Muhurta finder'), findsOneWidget);
+    await shot('56_muhurta_finder');
+    await tapKey('finder_range_60');
+    await settle();
+    expect(find.textContaining('matching days'), findsWidgets);
+    await tapKey('overlay_back');
+
+    // Calendar filters and month share card.
+    await tapKey('tab_1');
+    await tapKey('cal_filter_fast');
+    await settle();
+    await shot('57_calendar_filter');
+    await tapKey('cal_filter_all');
+    await tapKey('cal_share');
+    expect(find.text('Share month panchangam'), findsOneWidget);
+    await shot('58_share_month_card');
+    await tapText('Close');
+
+    // Jathagam share card + Namakaranam letters.
+    await tapKey('tab_2');
+    expect(find.text('Name letters'), findsOneWidget);
+    await withTimeout(tester.ensureVisible(find.byKey(const ValueKey('jathagam_share'))), 'ensureVisible jathagam share', seconds: 15);
+    await settle();
+    await tapKey('jathagam_share');
+    expect(find.text('Share jathagam'), findsOneWidget);
+    await shot('59_share_jathagam_card');
+    await tapText('Close');
+
+    // Add a festival mark to Vratham from the day panchangam.
+    await tapKey('tab_1');
+    await tapKey('cal_day_20');
+    await tapKey('cal_open_day');
+    await withTimeout(tester.ensureVisible(find.byKey(const ValueKey('add_mark_EKADASI'))), 'ensureVisible add mark', seconds: 15);
+    await settle();
+    await shot('60_day_marks_vratham');
+    await tapKey('add_mark_EKADASI');
+    await withTimeout(tester.pump(const Duration(milliseconds: 400)), 'pump add vratham', seconds: 15);
+    expect(c.prefs.observances.length, 2);
+    await tapText('Close');
+
+    // Alerts, backup restore and elder mode.
+    await tapKey('tab_4');
+    await withTimeout(tester.ensureVisible(find.byKey(const ValueKey('morning_alert_switch'))), 'ensureVisible morning alert', seconds: 15);
+    await settle();
+    await tapKey('morning_alert_switch');
+    await withTimeout(tester.pump(const Duration(milliseconds: 500)), 'pump morning alert', seconds: 15);
+    expect(c.prefs.morningAlert, isTrue);
+    expect(find.byKey(const ValueKey('morning_alert_time')), findsOneWidget);
+    await withTimeout(tester.ensureVisible(find.byKey(const ValueKey('personal_alert_switch'))), 'ensureVisible personal alert', seconds: 15);
+    await settle();
+    await tapKey('personal_alert_switch');
+    await withTimeout(tester.pump(const Duration(milliseconds: 500)), 'pump personal alert', seconds: 15);
+    expect(c.prefs.personalAlerts, isTrue);
+    await shot('61_more_alerts');
+    final backupJson = c.exportBackupJson();
+    expect(await c.restoreBackupJson(backupJson), isTrue);
+    await withTimeout(tester.ensureVisible(find.byKey(const ValueKey('elder_mode_switch'))), 'ensureVisible elder', seconds: 15);
+    await settle();
+    await tapKey('elder_mode_switch');
+    await withTimeout(tester.pump(const Duration(milliseconds: 400)), 'pump elder mode', seconds: 15);
+    expect(c.prefs.elderMode, isTrue);
+    await settle();
+    await tapKey('tab_0');
+    await scrollTop();
+    await settle();
+    expect(find.byKey(const ValueKey('week_day_0')), findsNothing);
+    await shot('62_elder_today');
+
+    // Today date picker for another day.
+    await tapKey('today_pick_date');
+    await settle();
+    await typeInto(find.byKey(const ValueKey('calendar_typed')), '20-12-2026');
+    await tapText('Go');
+    await settle();
+    expect(find.textContaining('20 December 2026'), findsOneWidget);
+    await shot('63_today_other_date');
+    await tapKey('today_back_today');
+    await settle();
+
     // Done marker for the host watcher.
     try {
       await e2e.invokeMethod<void>('log', 'DONE');
     } catch (_) {}
-  }, timeout: const Timeout(Duration(minutes: 20)));
+  }, timeout: const Timeout(Duration(minutes: 24)));
 }

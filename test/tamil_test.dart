@@ -8,6 +8,7 @@ import 'package:vakya_naal/core/formats.dart';
 import 'package:vakya_naal/core/jyotisha.dart';
 import 'package:vakya_naal/core/l10n.dart';
 import 'package:vakya_naal/core/models.dart';
+import 'package:vakya_naal/core/porutham.dart';
 import 'package:vakya_naal/core/prefs_store.dart';
 import 'package:vakya_naal/core/tithi.dart';
 import 'package:vakya_naal/ui/home_shell.dart';
@@ -87,6 +88,13 @@ Future<void> tapText(WidgetTester tester, String text) async {
   await tester.pump(const Duration(milliseconds: 50));
   await tester.tap(f, warnIfMissed: false);
   await tester.pumpAndSettle(const Duration(milliseconds: 50));
+}
+
+
+Future<void> withVisible(WidgetTester tester, String key) async {
+  final f = find.byKey(ValueKey(key));
+  await tester.ensureVisible(f.first);
+  await tester.pump(const Duration(milliseconds: 50));
 }
 
 Future<void> scrollToBottom(WidgetTester tester) async {
@@ -273,7 +281,7 @@ void main() {
       expectClean(tester);
       expect(find.text('கருவிகள்'), findsOneWidget);
       expect(find.text('செயலி மொழி'), findsOneWidget);
-      expect(find.text('வாக்கிய நாள் 1.1.0 · ஆஃப்லைன் வாக்கிய பஞ்சாங்கம் · INTERNET அனுமதி இல்லை'), findsOneWidget);
+      expect(find.text('வாக்கிய நாள் 1.2.0 · ஆஃப்லைன் வாக்கிய பஞ்சாங்கம் · INTERNET அனுமதி இல்லை'), findsOneWidget);
       await scrollToBottom(tester);
       expectClean(tester);
 
@@ -404,6 +412,52 @@ void main() {
       expect(L10n.isTa, isFalse);
       expect(find.text('More'), findsWidgets);
       expectClean(tester);
+    });
+
+    testWidgets('Tamil new features render cleanly', (tester) async {
+      final c = await makeTa(prefs: taPrefs());
+      await pumpTa(tester, c);
+      expectClean(tester);
+      await c.setMatchPerson(
+        boy: true,
+        person: const MatchPerson(name: 'Karthik', ms: 0, moonSign: 4, nakshatra: 12, place: 'Madurai', lat: 0, lon: 0),
+      );
+      await c.setMatchPerson(
+        boy: false,
+        person: const MatchPerson(name: 'Anitha', ms: 0, moonSign: 1, nakshatra: 3, place: 'Madurai', lat: 0, lon: 0),
+      );
+      await tester.pumpAndSettle(const Duration(milliseconds: 50));
+      await tapKey(tester, 'tab_4');
+      await withVisible(tester, 'more_porutham');
+      await tapKey(tester, 'more_porutham');
+      expectClean(tester);
+      expect(find.text('பொருத்த மதிப்பெண்'), findsOneWidget);
+      expect(find.text('தினப் பொருத்தம்'), findsOneWidget);
+      await tapKey(tester, 'overlay_back');
+      await withVisible(tester, 'more_muhurta_finder');
+      await tapKey(tester, 'more_muhurta_finder');
+      expectClean(tester);
+      expect(find.text('முகூர்த்தம் தேடல்'), findsOneWidget);
+      await tapKey(tester, 'overlay_back');
+      await tapKey(tester, 'tab_1');
+      await tapKey(tester, 'cal_share');
+      expectClean(tester);
+      expect(find.text('மாத பஞ்சாங்கத்தைப் பகிர்'), findsOneWidget);
+      await tapText(tester, 'மூடு');
+      await tapKey(tester, 'tab_2');
+      await withVisible(tester, 'jathagam_share');
+      await tapKey(tester, 'jathagam_share');
+      expectClean(tester);
+      expect(find.text('ஜாதகத்தைப் பகிர்'), findsOneWidget);
+      await tapText(tester, 'மூடு');
+      await tapKey(tester, 'tab_4');
+      await withVisible(tester, 'elder_mode_switch');
+      await tapKey(tester, 'elder_mode_switch');
+      await tester.pumpAndSettle(const Duration(milliseconds: 50));
+      expectClean(tester);
+      await tapKey(tester, 'tab_0');
+      expectClean(tester);
+      await tester.pump(const Duration(seconds: 2));
     });
   });
 }

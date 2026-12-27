@@ -111,6 +111,12 @@ class PrefsData {
     this.observances = const [],
     this.records = const [],
     this.notifAsked = false,
+    this.poruthamBoy,
+    this.poruthamGirl,
+    this.morningAlert = false,
+    this.morningAlertTime = '07:00',
+    this.personalAlerts = false,
+    this.elderMode = false,
   });
 
   String themeMode;
@@ -131,6 +137,12 @@ class PrefsData {
   List<Observance> observances;
   List<ShraddhaRecord> records;
   bool notifAsked;
+  Map<String, dynamic>? poruthamBoy;
+  Map<String, dynamic>? poruthamGirl;
+  bool morningAlert;
+  String morningAlertTime;
+  bool personalAlerts;
+  bool elderMode;
 
   Map<String, dynamic> toJson() => {
         'themeMode': themeMode,
@@ -151,6 +163,12 @@ class PrefsData {
         'observances': observances.map((o) => o.toJson()).toList(),
         'records': records.map((r) => r.toJson()).toList(),
         'notifAsked': notifAsked,
+        'poruthamBoy': poruthamBoy,
+        'poruthamGirl': poruthamGirl,
+        'morningAlert': morningAlert,
+        'morningAlertTime': morningAlertTime,
+        'personalAlerts': personalAlerts,
+        'elderMode': elderMode,
       };
 
   static PrefsData fromJson(Map<String, dynamic> o) => PrefsData(
@@ -176,5 +194,11 @@ class PrefsData {
             .map((e) => ShraddhaRecord.fromJson(e as Map<String, dynamic>))
             .toList(),
         notifAsked: o['notifAsked'] as bool? ?? false,
+        poruthamBoy: o['poruthamBoy'] is Map ? Map<String, dynamic>.from(o['poruthamBoy'] as Map) : null,
+        poruthamGirl: o['poruthamGirl'] is Map ? Map<String, dynamic>.from(o['poruthamGirl'] as Map) : null,
+        morningAlert: o['morningAlert'] as bool? ?? false,
+        morningAlertTime: o['morningAlertTime'] as String? ?? '07:00',
+        personalAlerts: o['personalAlerts'] as bool? ?? false,
+        elderMode: o['elderMode'] as bool? ?? false,
       );
 }

@@ -9,6 +9,7 @@ import 'display.dart';
 import 'kit.dart';
 import 'palette.dart';
 import 'panchangam_sheet.dart';
+import 'share_cards.dart';
 import 'txt.dart';
 
 class CalendarTab extends StatefulWidget {
@@ -21,6 +22,7 @@ class CalendarTab extends StatefulWidget {
 
 class _CalendarTabState extends State<CalendarTab> {
   int? _selMs;
+  String _filter = 'all';
   final Map<int, List<Mark>> _markCache = {};
 
   DinamController get c => widget.controller;
@@ -99,6 +101,14 @@ class _CalendarTabState extends State<CalendarTab> {
       }
     }
 
+    final shown = highlights.where((e) {
+      if (_filter == 'all') return true;
+      final tone = e.$2.tone;
+      if (_filter == 'festival') return tone == Tone.festival;
+      if (_filter == 'fast') return tone == Tone.fast;
+      return tone == Tone.moon || tone == Tone.star;
+    }).toList();
+
     final rows = <List<int?>>[];
     var day = 1;
     for (var week = 0; week < 6 && day <= daysInMonth; week++) {
@@ -134,6 +144,14 @@ class _CalendarTabState extends State<CalendarTab> {
                       L10n.isTa ? solarLabel : '$solarLabel · $solarTamil',
                       style: tamilStyle(12.5, color: p.inkSoft),
                     ),
+                    const SizedBox(height: 4),
+                    GhostButton(
+                      'Share month',
+                      key: const ValueKey('cal_share'),
+                      dense: true,
+                      icon: Icons.ios_share_rounded,
+                      onTap: () => showShareCardSheet(context, c, kind: ShareKind.month, year: year, month: month),
+                    ),
                   ],
                 ),
               ),
@@ -158,6 +176,20 @@ class _CalendarTabState extends State<CalendarTab> {
               ),
             ),
           ),
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Wrap(
+            spacing: 7,
+            runSpacing: 6,
+            alignment: WrapAlignment.center,
+            children: [
+              _FilterPill(key: const ValueKey('cal_filter_all'), label: 'All', selected: _filter == 'all', onTap: () => setState(() => _filter = 'all')),
+              _FilterPill(key: const ValueKey('cal_filter_festival'), label: 'Festivals', selected: _filter == 'festival', onTap: () => setState(() => _filter = 'festival')),
+              _FilterPill(key: const ValueKey('cal_filter_fast'), label: 'Fasting', selected: _filter == 'fast', onTap: () => setState(() => _filter = 'fast')),
+              _FilterPill(key: const ValueKey('cal_filter_sky'), label: 'Moon & stars', selected: _filter == 'sky', onTap: () => setState(() => _filter = 'sky')),
+            ],
+          ),
+        ),
         Row(
           children: [
             for (var wd = 0; wd < 7; wd++)
@@ -275,29 +307,31 @@ class _CalendarTabState extends State<CalendarTab> {
         // --------------------------------------------------------- highlights
         SectionHead(
           title: 'This month',
-          subtitle: highlights.isEmpty ? 'Quiet month — no festivals marked.' : trArgs('{n} observances and festivals', {'n': '${highlights.length}'}),
+          subtitle: shown.isEmpty
+              ? (_filter == 'all' ? 'Quiet month — no festivals marked.' : 'Nothing marked in this filter.')
+              : trArgs('{n} observances and festivals', {'n': '${shown.length}'}),
           padding: const EdgeInsets.fromLTRB(4, 14, 4, 8),
         ),
         SurfaceCard(
           padding: const EdgeInsets.fromLTRB(14, 6, 14, 6),
-          child: highlights.isEmpty
+          child: shown.isEmpty
               ? Padding(
                   padding: const EdgeInsets.symmetric(vertical: 14),
-                  child: Txt('A quiet month in the calendar.', style: sansStyle(13, color: p.inkSoft)),
+                  child: Txt(_filter == 'all' ? 'A quiet month in the calendar.' : 'Nothing marked in this filter.', style: sansStyle(13, color: p.inkSoft)),
                 )
               : Column(
                   children: [
-                    for (var i = 0; i < highlights.length; i++) ...[
+                    for (var i = 0; i < shown.length; i++) ...[
                       _HighlightRow(
-                        ms: highlights[i].$1,
-                        mark: highlights[i].$2,
+                        ms: shown[i].$1,
+                        mark: shown[i].$2,
                         p: p,
                         onTap: () {
-                          setState(() => _selMs = highlights[i].$1);
-                          showPanchangamSheet(context, c, dayMs: highlights[i].$1);
+                          setState(() => _selMs = shown[i].$1);
+                          showPanchangamSheet(context, c, dayMs: shown[i].$1);
                         },
                       ),
-                      if (i < highlights.length - 1) Divider(height: 1, thickness: 1, color: p.line),
+                      if (i < shown.length - 1) Divider(height: 1, thickness: 1, color: p.line),
                     ],
                   ],
                 ),
@@ -371,7 +405,7 @@ class _DayCell extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: Container(
-        height: 68,
+        height: 80,
         margin: const EdgeInsets.all(1.5),
         padding: const EdgeInsets.fromLTRB(6, 5, 5, 5),
         decoration: BoxDecoration(
@@ -414,6 +448,33 @@ class _DayCell extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _FilterPill extends StatelessWidget {
+  const _FilterPill({super.key, required this.label, required this.selected, required this.onTap});
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Palette.of(context);
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Container(
+        height: 32,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: selected ? p.ink : p.cardBg,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: selected ? p.ink : p.line),
+        ),
+        child: Txt(label, style: sansStyle(11.5, color: selected ? p.paper : p.inkSoft, weight: FontWeight.w600)),
       ),
     );
   }

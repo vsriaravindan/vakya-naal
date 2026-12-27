@@ -19,7 +19,7 @@ class AboutScreen extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        BackHeader(title: 'About Vakya Naal', subtitle: 'Version 1.1.0 · Tamil Vakya panchangam', onBack: c.closeOverlay),
+        BackHeader(title: 'About Vakya Naal', subtitle: 'Version 1.2.0 · Tamil Vakya panchangam', onBack: c.closeOverlay),
         NightPanel(
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
           child: Column(
@@ -75,6 +75,11 @@ class AboutScreen extends StatelessWidget {
               Txt('What is inside Vakya Naal', style: displayStyle(22, color: p.ink, height: 1.05)),
               const SizedBox(height: 8),
               for (final line in const [
+                'Porutham: marriage matching with the ten poruthams and Kuja dosha from two birth details.',
+                'Muhurta finder: scan 30–90 days for a good day for a wedding, housewarming, vehicle purchase, naming ceremony, upanayanam, business opening or travel.',
+                'Home-screen widget with today\'s tithi, nakshatra, sunrise/sunset, Rahu kalam and good time; optional morning panchangam and personal transit alerts (dasha, Sade Sati, peyarchi, janma nakshatra).',
+                'Share jathagam and monthly panchangam cards as image or PDF; back up and restore all data as one JSON file.',
+                'Elder-friendly mode with larger text, simpler Today layout and higher contrast; good-time-now banner; Today date picker; Namakaranam name letters.',
                 'Full Tamil interface: switch English / தமிழ் in More → App language. Every label, reading, dialog, date and alert is translated, and the choice is remembered.',
                 'Vakya panchangam: tithi, nakshatra, yoga, karana, Tamil solar month, Rahu kalam, Yamagandam, Kuligai, Abhijit, Brahma muhurta and the 16-part Gowri panchangam — read at Vakya sunrise or sunset.',
                 'Jathagam: Rasi and Navamsa charts, nine grahas with degree, nakshatra pada, house and dignity, Kuja dosha and the janma nakshatra day.',

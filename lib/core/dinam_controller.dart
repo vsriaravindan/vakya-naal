@@ -4,10 +4,12 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show AssetBundle, rootBundle;
 
+import 'alerts_plan.dart';
 import 'dinam_platform.dart';
 import 'jyotisha.dart';
 import 'l10n.dart';
 import 'models.dart';
+import 'porutham.dart';
 import 'prefs_store.dart';
 import 'tithi.dart';
 
@@ -50,6 +52,13 @@ class DinamController extends ChangeNotifier {
   bool contentReady = false;
   bool revealPending = false;
   bool splashShown = false;
+
+  /// When set, the Today tab shows the panchangam for this day instead of today.
+  int? viewDayMs;
+
+  AlertPlan? _plan;
+  String _planKey = '';
+  String _planDay = '';
 
   String? _filesDir;
   BirthChart? _chart;
@@ -142,14 +151,60 @@ class DinamController extends ChangeNotifier {
 
   Future<String> filesDir() async => _filesDir ??= await store.filesDir();
 
-  Map<String, dynamic> nativeState() => {
-        'lat': prefs.lat,
-        'lon': prefs.lon,
-        'tithiBasis': prefs.tithiBasis,
-        'lang': prefs.lang,
-        'natalMoon': prefs.natalMoon,
-        'observances': prefs.observances.map((o) => o.toJson()).toList(),
+  AlertPlan _alertPlan() {
+    if (!Tithi.instance.loaded) {
+      return const AlertPlan(morning: {}, personal: {}, widget: {});
+    }
+    final day = Tithi.dayStartOf(nowMs);
+    final key = [
+      day,
+      prefs.lat,
+      prefs.lon,
+      prefs.tithiBasis,
+      prefs.lang,
+      prefs.birthMs,
+      prefs.natalMoon,
+      prefs.natalNak,
+      prefs.morningAlert,
+      prefs.personalAlerts,
+    ].join('|');
+    if (_plan != null && key == _planKey && day.toString() == _planDay) return _plan!;
+    _plan = buildAlertPlan(
+      prefs: prefs,
+      nowMs: nowMs,
+      lat: lat,
+      lon: lon,
+    );
+    _planKey = key;
+    _planDay = day.toString();
+    return _plan!;
+  }
+
+  Map<String, dynamic> _alertMap(Map<String, AlertEntry> m) => {
+        for (final e in m.entries) e.key: e.value.toJson(),
       };
+
+  Map<String, dynamic> _widgetMap(Map<String, WidgetDayInfo> m) => {
+        for (final e in m.entries) e.key: e.value.toJson(),
+      };
+
+  Map<String, dynamic> nativeState() {
+    final plan = _alertPlan();
+    return {
+      'lat': prefs.lat,
+      'lon': prefs.lon,
+      'tithiBasis': prefs.tithiBasis,
+      'lang': prefs.lang,
+      'natalMoon': prefs.natalMoon,
+      'observances': prefs.observances.map((o) => o.toJson()).toList(),
+      'dailyAlert': prefs.morningAlert,
+      'dailyAlertTime': prefs.morningAlertTime,
+      'personalAlerts': prefs.personalAlerts,
+      'morningAlerts': _alertMap(plan.morning),
+      'personalAlertsPlan': _alertMap(plan.personal),
+      'widgetDays': _widgetMap(plan.widget),
+    };
+  }
 
   Future<void> _save({bool notify = true}) async {
     try {
@@ -165,6 +220,75 @@ class DinamController extends ChangeNotifier {
     L10n.set(prefs.lang);
     _chart = null;
     await _save();
+  }
+
+  // ------------------------------------------------------------- alerts
+  Future<void> setMorningAlert(bool on) async {
+    prefs.morningAlert = on;
+    await _save();
+    unawaited(platform.scheduleJobs());
+  }
+
+  Future<void> setMorningAlertTime(String hhmm) async {
+    prefs.morningAlertTime = hhmm;
+    await _save();
+    unawaited(platform.scheduleJobs());
+  }
+
+  Future<void> setPersonalAlerts(bool on) async {
+    prefs.personalAlerts = on;
+    await _save();
+    unawaited(platform.scheduleJobs());
+  }
+
+  // ------------------------------------------------------------ elder mode
+  Future<void> setElderMode(bool on) async {
+    prefs.elderMode = on;
+    await _save();
+  }
+
+  // ------------------------------------------------------------ porutham
+  Future<void> setMatchPerson({required bool boy, MatchPerson? person}) async {
+    if (boy) {
+      prefs.poruthamBoy = person?.toJson();
+    } else {
+      prefs.poruthamGirl = person?.toJson();
+    }
+    await _save();
+  }
+
+  MatchPerson? get matchBoy => MatchPerson.fromJson(prefs.poruthamBoy);
+  MatchPerson? get matchGirl => MatchPerson.fromJson(prefs.poruthamGirl);
+
+  // ------------------------------------------------------------ view date
+  void setViewDay(int? ms) {
+    viewDayMs = ms;
+    notifyListeners();
+  }
+
+  // ------------------------------------------------------------- backup
+  String exportBackupJson() =>
+      const JsonEncoder.withIndent('  ').convert(prefs.toJson());
+
+  Future<bool> restoreBackupJson(String raw) async {
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map<String, dynamic>) return false;
+      final restored = PrefsData.fromJson(decoded);
+      if (restored.lang != 'ta' && restored.lang != 'en') restored.lang = 'en';
+      prefs = restored;
+      L10n.set(prefs.lang);
+      _chart = null;
+      _planKey = '';
+      viewDayMs = null;
+      await _save();
+      unawaited(platform.scheduleJobs());
+      unawaited(platform.evaluateNow());
+      unawaited(platform.checkChandraNow());
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 
   // ---------------------------------------------------------------- theme
@@ -299,6 +423,8 @@ class DinamController extends ChangeNotifier {
     calYear = null;
     calMonth = null;
     _chart = null;
+    viewDayMs = null;
+    _planKey = '';
     await store.wipeFiles();
     await _save();
   }

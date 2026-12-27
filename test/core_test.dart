@@ -103,11 +103,12 @@ void main() {
       final marks = monthMarks(2026, 12);
       expect(marks[4], ['EKADASI']);
       expect(marks[6], ['BULL']);
+      expect(marks[7], ['KARTHIGAI_SOMAVARAM']);
       expect(marks[8], ['MOON_NEW']);
       expect(marks[9], ['MOON_NEW']); // Amavasya at two sunrises (vriddhi)
       expect(marks[13], ['NAMAM']); // Thiruvonam at two sunrises (vriddhi)
-      expect(marks[14], ['NAMAM']);
-      expect(marks[20], ['EKADASI']);
+      expect(marks[14], ['KARTHIGAI_SOMAVARAM', 'NAMAM']);
+      expect(marks[20], ['VAIKUNTA_EKADASI', 'EKADASI']);
       expect(marks[21], ['BULL']);
       expect(marks[22], ['KIRUTHIGAI']);
       expect(marks[24], ['MOON_FULL']);

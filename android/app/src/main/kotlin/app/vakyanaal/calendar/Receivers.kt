@@ -13,6 +13,22 @@ class DailyReceiver : BroadcastReceiver() {
             Log.e("DinamDaily", "evaluate failed: ${t.message}")
         }
         SchedulerNative.schedule(ctx)
+        try {
+            CalendarWidgetProvider.updateAll(ctx)
+        } catch (_: Throwable) {
+        }
+    }
+}
+
+class MorningAlertReceiver : BroadcastReceiver() {
+    override fun onReceive(ctx: Context, intent: Intent?) {
+        DailyAlertsNative.notifyMorning(ctx)
+    }
+}
+
+class PersonalAlertReceiver : BroadcastReceiver() {
+    override fun onReceive(ctx: Context, intent: Intent?) {
+        DailyAlertsNative.notifyPersonal(ctx)
     }
 }
 
@@ -28,6 +44,12 @@ class BootReceiver : BroadcastReceiver() {
         if (intent?.action == Intent.ACTION_BOOT_COMPLETED) {
             SchedulerNative.schedule(ctx)
             SchedulerNative.scheduleAlerts(ctx)
+            SchedulerNative.scheduleMorning(ctx)
+            SchedulerNative.schedulePersonal(ctx)
+            try {
+                CalendarWidgetProvider.updateAll(ctx)
+            } catch (_: Throwable) {
+            }
             try {
                 SchedulerNative.evaluate(ctx)
             } catch (_: Throwable) {

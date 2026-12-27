@@ -43,16 +43,16 @@ for attempt in 1 2 3; do
   adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1
   adb logcat -c >/dev/null 2>&1
 
-  bash scripts/capture_screenshots.sh 600 >> artifacts/screenshots.log 2>&1 &
+  bash scripts/capture_screenshots.sh 700 >> artifacts/screenshots.log 2>&1 &
   watcher=$!
-  timeout -k 10 420 bash -c "flutter test integration_test/app_flows_test.dart -d emulator-5554 >> artifacts/integration-test.txt 2>&1"
+  timeout -k 10 480 bash -c "flutter test integration_test/app_flows_test.dart -d emulator-5554 >> artifacts/integration-test.txt 2>&1"
   code=$?
   touch artifacts/.test-done
   wait "$watcher" 2>/dev/null
   n=$(ls artifacts/screenshots 2>/dev/null | wc -l)
   echo "=== attempt $attempt exit=$code screenshots=$n at $(date -u +%H:%M:%S) ===" | tee -a artifacts/integration-test.txt
   adb logcat -d > "artifacts/logcat-test-attempt$attempt.txt"
-  if [ "$code" -eq 0 ] && [ "$n" -ge 53 ]; then
+  if [ "$code" -eq 0 ] && [ "$n" -ge 62 ]; then
     echo "E2E_OK attempt=$attempt screenshots=$n" | tee -a artifacts/integration-test.txt
     break
   fi
@@ -83,6 +83,7 @@ adb shell dumpsys alarm > artifacts/alarms.txt 2>/dev/null
 adb shell dumpsys wallpaper > artifacts/wallpaper.txt 2>/dev/null
 adb shell run-as app.vakyanaal.calendar ls -la files > artifacts/app-files.txt 2>&1
 adb shell run-as app.vakyanaal.calendar cat files/vakyanaal_state.json > artifacts/vakyanaal_state.json 2>&1
+adb shell dumpsys package app.vakyanaal.calendar > artifacts/package.txt 2>&1
 
 {
   echo "--- alarms for Vakya Naal ---"
@@ -93,6 +94,10 @@ adb shell run-as app.vakyanaal.calendar cat files/vakyanaal_state.json > artifac
   ls artifacts/screenshots
 } > artifacts/checks.txt
 
+if ! grep -q "CalendarWidgetProvider" artifacts/package.txt || ! grep -q "MorningAlertReceiver" artifacts/package.txt || ! grep -q "PersonalAlertReceiver" artifacts/package.txt; then
+  echo "widget/alert receivers missing from package" | tee -a artifacts/integration-test.txt
+  code=1
+fi
 if ! grep -q "DailyReceiver" artifacts/alarms.txt || ! grep -q "ChandraAlertReceiver" artifacts/alarms.txt; then
   echo "scheduled alarms missing (DailyReceiver / ChandraAlertReceiver)" | tee -a artifacts/integration-test.txt
   code=1
@@ -102,8 +107,8 @@ if ! grep -q "vakyanaal_state.json" artifacts/app-files.txt; then
   code=1
 fi
 n=$(ls artifacts/screenshots 2>/dev/null | wc -l)
-if [ "$n" -lt 53 ]; then
-  echo "expected 55 screenshots, found $n" | tee -a artifacts/integration-test.txt
+if [ "$n" -lt 62 ]; then
+  echo "expected 64 screenshots, found $n" | tee -a artifacts/integration-test.txt
   code=1
 fi
 if grep -qE "FATAL EXCEPTION|Fatal signal|Process: app\.vakyanaal\.calendar.*died" artifacts/logcat-test-attempt*.txt artifacts/logcat.txt; then

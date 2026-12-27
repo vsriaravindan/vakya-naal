@@ -43,6 +43,12 @@ object DinamState {
         val lang: String,
         val natalMoon: Int,
         val observances: List<Obs>,
+        val dailyAlert: Boolean = false,
+        val dailyAlertTime: String = "07:00",
+        val personalAlerts: Boolean = false,
+        val morningAlerts: String = "{}",
+        val personalAlertPlan: String = "{}",
+        val widgetDays: String = "{}",
     )
 
     private const val FILE = "vakyanaal_state.json"
@@ -79,6 +85,12 @@ object DinamState {
                 lang = o.optString("lang", "en"),
                 natalMoon = o.optInt("natalMoon", -1),
                 observances = obs,
+                dailyAlert = o.optBoolean("dailyAlert", false),
+                dailyAlertTime = o.optString("dailyAlertTime", "07:00"),
+                personalAlerts = o.optBoolean("personalAlerts", false),
+                morningAlerts = o.optJSONObject("morningAlerts")?.toString() ?: "{}",
+                personalAlertPlan = o.optJSONObject("personalAlertsPlan")?.toString() ?: "{}",
+                widgetDays = o.optJSONObject("widgetDays")?.toString() ?: "{}",
             )
         } catch (t: Throwable) {
             defaults()
@@ -91,6 +103,10 @@ object DinamState {
             val tmp = File(ctx.filesDir, "$FILE.tmp")
             tmp.writeText(json)
             tmp.renameTo(f)
+            try {
+                CalendarWidgetProvider.updateAll(ctx)
+            } catch (_: Throwable) {
+            }
         } catch (t: Throwable) {
             Log.e("DinamState", "write failed: ${t.message}")
         }
@@ -265,6 +281,51 @@ object SchedulerNative {
             }
         } else if (wp != null && !wp.manual) {
             WallpaperEngineNative.restore(ctx, "")
+        }
+    }
+
+    /** Schedules or clears the optional morning panchangam alert. */
+    fun scheduleMorning(ctx: Context) {
+        try {
+            val state = DinamState.read(ctx)
+            val am = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+            val pending = pi(ctx, 7121, MorningAlertReceiver::class.java)
+            am.cancel(pending)
+            if (!state.dailyAlert) return
+            val hm = state.dailyAlertTime.split(":")
+            val hour = hm.getOrNull(0)?.toIntOrNull()?.coerceIn(0, 23) ?: 7
+            val minute = hm.getOrNull(1)?.toIntOrNull()?.coerceIn(0, 59) ?: 0
+            val cal = Calendar.getInstance()
+            cal.set(Calendar.HOUR_OF_DAY, hour)
+            cal.set(Calendar.MINUTE, minute)
+            cal.set(Calendar.SECOND, 0)
+            if (cal.timeInMillis <= System.currentTimeMillis()) cal.add(Calendar.DAY_OF_MONTH, 1)
+            am.setInexactRepeating(
+                AlarmManager.RTC_WAKEUP, cal.timeInMillis, 86400000L, pending
+            )
+        } catch (t: Throwable) {
+            Log.e("DinamSched", "morning alert schedule failed: ${t.message}")
+        }
+    }
+
+    /** Schedules or clears the optional personal transit alert (08:05). */
+    fun schedulePersonal(ctx: Context) {
+        try {
+            val state = DinamState.read(ctx)
+            val am = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+            val pending = pi(ctx, 7122, PersonalAlertReceiver::class.java)
+            am.cancel(pending)
+            if (!state.personalAlerts) return
+            val cal = Calendar.getInstance()
+            cal.set(Calendar.HOUR_OF_DAY, 8)
+            cal.set(Calendar.MINUTE, 5)
+            cal.set(Calendar.SECOND, 0)
+            if (cal.timeInMillis <= System.currentTimeMillis()) cal.add(Calendar.DAY_OF_MONTH, 1)
+            am.setInexactRepeating(
+                AlarmManager.RTC_WAKEUP, cal.timeInMillis, 86400000L, pending
+            )
+        } catch (t: Throwable) {
+            Log.e("DinamSched", "personal alert schedule failed: ${t.message}")
         }
     }
 }

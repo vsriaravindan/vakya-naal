@@ -1,5 +1,37 @@
 # Changelog
 
+## [1.2.0] — 2026-12-27
+
+Porutham, muhurta finder, home widget, alerts, share cards, backup, richer
+festival calendar and elder-friendly mode — all on the Vakya engine.
+
+### Added
+
+- **Porutham (marriage matching)** with ten poruthams, score /10, details and
+  Kuja dosha from both charts.
+- **Muhurta finder** scanning 30/60/90 days for seven purposes using Vakya
+  tithi, nakshatra, weekday and good Gowri windows.
+- **Home-screen widget** (Vakya tithi, nakshatra/marks, Tamil month day,
+  Vakya sunrise/sunset, Rahu kalam, first good time) from a Dart-precomputed
+  45-day plan with native fallback.
+- **Morning panchangam alert** (configurable time) and **personal transit
+  alerts** at 08:05 (dasha change, Sade Sati, Sani/Guru/Rahu-Ketu peyarchi,
+  janma nakshatra day, Chandra Ashtamam start) from Vakya calculations.
+- **Share Jathagam and monthly panchangam cards** as PNG or one-page PDF.
+- **Backup and restore** of all preferences as one JSON file.
+- **Richer festival calendar**: Puthandu, Chitra Pournami, Vaikasi Visakam,
+  Aadi Pooram, Aadi Velli, Thai Poosam, Thai Amavasai, Purattasi Saturday,
+  Karthigai Somavaram, Vaikunta Ekadasi, Hanuman Jayanthi, Thiruvathirai;
+  month filters; “+ Vratham” shortcut on panchangam marks.
+- **Elder-friendly mode** (larger text, simpler Today, high contrast),
+  good-time-now banner, Today date picker and Namakaranam name letters.
+
+### Verified
+
+- `flutter analyze`: 0 issues; `flutter test test/`: 105/105 passed.
+- Release APK: version 1.2.0+3, manifest no `INTERNET`, Tamil label வாக்கிய நாள்.
+- Android 34 emulator e2e via GitHub Actions with 64 captures.
+
 ## [1.1.0] — 2026-12-27
 
 Full Tamil interface across Vakya Naal.

@@ -8,7 +8,9 @@ import 'calendar_tab.dart';
 import 'jathagam_tab.dart';
 import 'kit.dart';
 import 'more_tab.dart';
+import 'muhurta_finder_screen.dart';
 import 'muhurta_screen.dart';
+import 'porutham_screen.dart';
 import 'palette.dart';
 import 'rasi_phala_screen.dart';
 import 'shraddham_tab.dart';
@@ -78,6 +80,17 @@ class DinamApp extends StatelessWidget {
           themeMode: mode == 'light'
               ? ThemeMode.light
               : (mode == 'dark' ? ThemeMode.dark : ThemeMode.system),
+          builder: (context, child) {
+            final mq = MediaQuery.of(context);
+            final baseScale = mq.textScaler.scale(1.0);
+            return MediaQuery(
+              data: mq.copyWith(
+                textScaler: TextScaler.linear(baseScale * (controller.prefs.elderMode ? 1.16 : 1.0)),
+                highContrast: controller.prefs.elderMode || mq.highContrast,
+              ),
+              child: child!,
+            );
+          },
           home: HomeShell(controller: controller),
         );
       },
@@ -181,6 +194,10 @@ class _HomeShellState extends State<HomeShell> with SingleTickerProviderStateMix
       );
     } else if (c.overlay == 'muhurta') {
       content = MuhurtaScreen(controller: c);
+    } else if (c.overlay == 'muhurta_finder') {
+      content = MuhurtaFinderScreen(controller: c);
+    } else if (c.overlay == 'porutham') {
+      content = PoruthamScreen(controller: c);
     } else {
       switch (c.tab) {
         case 0:

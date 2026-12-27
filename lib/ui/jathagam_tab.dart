@@ -6,12 +6,14 @@ import '../core/dinam_controller.dart';
 import '../core/formats.dart';
 import '../core/jyotisha.dart';
 import '../core/l10n.dart';
+import '../core/name_letters.dart';
 import '../core/names.dart';
 import '../core/tithi.dart';
 import 'dialogs_extra.dart';
 import 'display.dart';
 import 'kit.dart';
 import 'palette.dart';
+import 'share_cards.dart';
 import 'txt.dart';
 
 const List<String> signShort = [
@@ -63,7 +65,14 @@ class _JathagamTabState extends State<JathagamTab> {
         PageTitle(
           title: 'Jathagam',
           subtitle: '${lDefault(c.prefs.birthName)} · $birthDate, $birthTime · ${lDefault(chart.place)}',
-          trailing: GhostButton('Edit', key: const ValueKey('jathagam_edit'), icon: Icons.edit_rounded, dense: true, onTap: () => showBirthDialog(context, c)),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              GhostButton('Share', key: const ValueKey('jathagam_share'), icon: Icons.ios_share_rounded, dense: true, onTap: () => showShareCardSheet(context, c, kind: ShareKind.jathagam)),
+              const SizedBox(width: 6),
+              GhostButton('Edit', key: const ValueKey('jathagam_edit'), icon: Icons.edit_rounded, dense: true, onTap: () => showBirthDialog(context, c)),
+            ],
+          ),
         ),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
@@ -159,6 +168,16 @@ class _JathagamTabState extends State<JathagamTab> {
                   ? '${natalMoon.rasiScript} · ${natalMoon.nakshatraName} ${lPada(natalMoon.pada)}'
                   : '${natalMoon.rasiScript} · ${natalMoon.nakshatraName} pada ${natalMoon.pada}',
               icon: Icons.brightness_3_rounded,
+              dense: true,
+            ),
+            LedgerRow(
+              label: 'Name letters',
+              value: nameLetterFor(chart.nakshatra, natalMoon.pada, tamil: L10n.isTa),
+              sub: trArgs('{nak} {pada} · all four: {all}', {
+                'nak': lNak(chart.nakshatra),
+                'pada': lPada(natalMoon.pada),
+                'all': [for (var i = 0; i < 4; i++) nameLetterFor(chart.nakshatra, i + 1, tamil: L10n.isTa)].join(' · '),
+              }),
               dense: true,
             ),
             LedgerRow(

@@ -8,18 +8,18 @@ nothing stays running after a job.
 
 | Job | What it runs |
 | --- | --- |
-| `unit` | `flutter analyze` (0 issues) + `flutter test test/` — 90 Dart tests (38 engine, 29 core, 9 controller, 8 widget, 6 Tamil) |
+| `unit` | `flutter analyze` (0 issues) + `flutter test test/` — 105 Dart tests (38 engine, 29 core, 9 controller, 8 app, 7 Tamil, 14 features) |
 | `e2e` | debug APK build, KVM Android API 34 emulator (pixel_6, x86_64, google_apis), `flutter test integration_test/app_flows_test.dart -d emulator-5554` (up to 3 attempts — the live binding occasionally hangs at 0 tests passed), host-side `adb screencap` watcher (tag `VKNAAL`), relaunch + alarm/file checks, logcat |
 
 The e2e job uploads `artifacts/`:
 
-- `screenshots/*.png` — one real capture per checkpoint (55 captures,
+- `screenshots/*.png` — one real capture per checkpoint (64 captures,
   rendered in-app via `RepaintBoundary` and pulled with `run-as`),
 - `integration-test.txt`, `logcat*.txt`, `alarms.txt`, `wallpaper.txt`,
   `app-files.txt`, `vakyanaal_state.json`, `checks.txt`.
 
 The job fails on a test assertion, a non-zero `flutter test` exit, fewer than
-53 screenshots, or a native crash line in logcat. `scripts/ci_e2e.sh` drives
+62 screenshots, or a native crash line in logcat. `scripts/ci_e2e.sh` drives
 the emulator step: it hides boot ANR dialogs, keeps the screen on, tries the
 flow up to three times, then installs the saved debug APK fresh to check a
 normal launch, `vakyanaal_state.json` and both registered alarms
@@ -45,7 +45,8 @@ flutter build apk --release
 | `core_test.dart` | 29 | Vakya 27 Dec 2026 panchangam (Krsna Chaturthi, Ayilyam, Vishkambha, Bava/Balava, 06:35 / 17:58, Margazhi 12), week strip tithis 4–10, December 2026 Vakya marks (Ekadasi 4/20, Pradosham 6/21, Amavasya 8 and 9, Purnima 24, Thiruvonam 13–14, Kiruthigai 22), Vakya Pongal 15 Jan 2027 / Maatu Pongal 16 Jan, Pradosham basis, kalam octants, Abhijit, Brahma muhurta, Gowri, good windows, dasha, Chandra alerts, shraddha, star birthday, guidance, gochara scoring, Kuja dosha/navamsa, observance JSON, date/time parsing, next observance, IST day start |
 | `controller_test.dart` | 9 | Fresh load (default basis **sunrise**, Dindigul, 6,540 places with states), stored prefs round trip, theme/basis/location persistence, birth save + notification permission, observance CRUD + wallpaper calls + image pick, shraddha record CRUD, wipe, navigation/overlay/calendar helpers, moon phase extremes |
 | `app_test.dart` | 8 | 360×760 dp widget tests: Today hero (Chaturthi, சதுர்த்தி, At sunrise, 6:35 AM / 5:58 PM, Bava), basis toggle to sunset (Balava), theme cycle, panchangam sheet (sunrise/sunset readings), week strip, location search; Today after birth details; Calendar month grid/selection/day sheet/January 2027 Pongal; Jathagam birth flow + Chart/Dasha/Transits/Gochara/Ashtakavarga; Gochara screen arrows & expansion; More (Muhurta, Shraddham add/year/edit/remove, About, wipe); Vratham add/picker/apply/restore/rename/remove; dark mode across tabs. Every step asserts no render exception |
-| `tamil_test.dart` | 6 | Tamil core localization (names, dates, tithi/yoga/karana, gochara, Sade Sati, shraddha, alerts, persisted language, wipe keeps language), every main tab/sub-tab and dialogs/pickers rendered in Tamil without overflow, English↔Tamil switch from More. |
+| `tamil_test.dart` | 7 | Tamil core localization (names, dates, tithi/yoga/karana, gochara, Sade Sati, shraddha, alerts, persisted language, wipe keeps language), every main tab/sub-tab and dialogs/pickers rendered in Tamil without overflow, English↔Tamil switch from More. |
+| `features_test.dart` | 14 | Porutham engine and rules, muhurta finder, 45-day alert/widget plan, 108 Namakaranam syllables, new Vakya festival marks, controller alert/backup persistence, UI for porutham/muhurta finder/filters/share sheets/+ Vratham/alerts/elder mode/Today date picker |
 
 ## Emulator flow (`integration_test/app_flows_test.dart`)
 

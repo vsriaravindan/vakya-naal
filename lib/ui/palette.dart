@@ -134,8 +134,75 @@ class Palette {
     badSoft: Color(0xFF3A1F1C),
   );
 
-  static Palette of(BuildContext context) =>
-      Theme.of(context).brightness == Brightness.dark ? darkPalette : light;
+  /// High-contrast palettes used by Elder-friendly mode.
+  static const Palette hcLight = Palette(
+    dark: false,
+    paper: Color(0xFFFFFFFF),
+    cardBg: Color(0xFFFFFFFF),
+    paperDeep: Color(0xFFF3EFE6),
+    ink: Color(0xFF000000),
+    text: Color(0xFF000000),
+    inkSoft: Color(0xFF3A3A3A),
+    line: Color(0xFFB8AD98),
+    gold: Color(0xFF7A4A00),
+    goldDeep: Color(0xFF5A3500),
+    lineStrong: Color(0xFF6B604D),
+    onGold: Color(0xFFFFFFFF),
+    patina: Color(0xFF064D4A),
+    patinaPale: Color(0xFFD8F0EC),
+    vermilion: Color(0xFFA82310),
+    indigo: Color(0xFF1A1F66),
+    indigoPale: Color(0xFFE0E2FA),
+    goldPale: Color(0xFFFCECC7),
+    goldEdge: Color(0xFFB58B3D),
+    indigoEdge: Color(0xFF9C9BCF),
+    night: Color(0xFF0C1024),
+    onNight: Color(0xFFFFFFFF),
+    nightSoft: Color(0xFFE0E4F7),
+    saffron: Color(0xFFFFB24D),
+    good: Color(0xFF0A5C35),
+    goodSoft: Color(0xFFD6F1E2),
+    bad: Color(0xFF9C2114),
+    badSoft: Color(0xFFFADDD7),
+  );
+
+  static const Palette hcDark = Palette(
+    dark: true,
+    paper: Color(0xFF000000),
+    cardBg: Color(0xFF0A0D18),
+    paperDeep: Color(0xFF141A2C),
+    ink: Color(0xFFFFFFFF),
+    text: Color(0xFFFFFFFF),
+    inkSoft: Color(0xFFD7DBEE),
+    line: Color(0xFF3D486C),
+    gold: Color(0xFFFFD27A),
+    goldDeep: Color(0xFFFFE0A3),
+    lineStrong: Color(0xFF8A95C2),
+    onGold: Color(0xFF000000),
+    patina: Color(0xFF7FE3D6),
+    patinaPale: Color(0xFF0F3D3A),
+    vermilion: Color(0xFFFF9C8A),
+    indigo: Color(0xFFC7CBFF),
+    indigoPale: Color(0xFF252C65),
+    goldPale: Color(0xFF42331A),
+    goldEdge: Color(0xFF8D703B),
+    indigoEdge: Color(0xFF5C64AD),
+    night: Color(0xFF050712),
+    onNight: Color(0xFFFFFFFF),
+    nightSoft: Color(0xFFD7DBEE),
+    saffron: Color(0xFFFFB24D),
+    good: Color(0xFF8BEDB9),
+    goodSoft: Color(0xFF0C3928),
+    bad: Color(0xFFFF9C8A),
+    badSoft: Color(0xFF4A1F1A),
+  );
+
+  static Palette of(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final hc = MediaQuery.maybeHighContrastOf(context) ?? false;
+    if (hc) return dark ? hcDark : hcLight;
+    return dark ? darkPalette : light;
+  }
 
   /// Tinted soft background for a semantic tone.
   Color softFor(String tone) {

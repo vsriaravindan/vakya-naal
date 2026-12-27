@@ -2,7 +2,9 @@ package app.vakyanaal.calendar
 
 import android.Manifest
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
@@ -14,11 +16,14 @@ import java.util.concurrent.Executors
 class MainActivity : FlutterActivity() {
     private val worker = Executors.newSingleThreadExecutor()
     private var pendingPermissionResult: MethodChannel.Result? = null
+    private var pendingImportResult: MethodChannel.Result? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         SchedulerNative.schedule(applicationContext)
         SchedulerNative.scheduleAlerts(applicationContext)
+        SchedulerNative.scheduleMorning(applicationContext)
+        SchedulerNative.schedulePersonal(applicationContext)
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -30,6 +35,8 @@ class MainActivity : FlutterActivity() {
                     "scheduleJobs" -> {
                         SchedulerNative.schedule(ctx)
                         SchedulerNative.scheduleAlerts(ctx)
+                        SchedulerNative.scheduleMorning(ctx)
+                        SchedulerNative.schedulePersonal(ctx)
                         result.success(null)
                     }
                     "evaluateNow" -> worker.execute {
@@ -50,6 +57,36 @@ class MainActivity : FlutterActivity() {
                         val state = call.argument<String>("state")
                         if (state != null) DinamState.write(ctx, state)
                         result.success(null)
+                    }
+                    "shareCard" -> {
+                        val path = call.argument<String>("path") ?: ""
+                        val pdf = call.argument<Boolean>("pdf") ?: false
+                        worker.execute {
+                            val msg = ShareNative.shareCard(ctx, path, pdf)
+                            runOnUiThread { result.success(msg) }
+                        }
+                    }
+                    "exportBackup" -> {
+                        val json = call.argument<String>("json") ?: ""
+                        worker.execute {
+                            val msg = ShareNative.exportBackup(ctx, json)
+                            runOnUiThread { result.success(msg) }
+                        }
+                    }
+                    "importBackup" -> {
+                        try {
+                            pendingImportResult?.success(null)
+                            pendingImportResult = result
+                            val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                                addCategory(Intent.CATEGORY_OPENABLE)
+                                type = "*/*"
+                                putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("application/json", "text/plain"))
+                            }
+                            startActivityForResult(intent, 732)
+                        } catch (t: Throwable) {
+                            pendingImportResult = null
+                            result.success(null)
+                        }
                     }
                     "captureWallpaper" -> worker.execute {
                         val ok = WallpaperEngineNative.captureCurrent(ctx)
@@ -120,6 +157,27 @@ class MainActivity : FlutterActivity() {
                     } catch (_: Throwable) {
                     }
                 }
+            }
+        }
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == 732) {
+            val res = pendingImportResult
+            pendingImportResult = null
+            if (res == null) return
+            if (resultCode != RESULT_OK || data?.data == null) {
+                res.success(null)
+                return
+            }
+            try {
+                val uri: Uri = data.data!!
+                val text = contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+                res.success(text)
+            } catch (t: Throwable) {
+                res.success(null)
             }
         }
     }
