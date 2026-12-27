@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#341840"/>
+      <stop offset="0.55" stop-color="#1F0F2C"/>
+      <stop offset="1" stop-color="#110818"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.3" r="0.62">
+      <stop offset="0" stop-color="#F2B24C" stop-opacity="0.30"/>
+      <stop offset="0.6" stop-color="#F2B24C" stop-opacity="0.05"/>
+      <stop offset="1" stop-color="#F2B24C" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="sun" cx="0.4" cy="0.34" r="0.75">
+      <stop offset="0" stop-color="#FFF2CC"/>
+      <stop offset="0.45" stop-color="#FFC65C"/>
+      <stop offset="1" stop-color="#E58A2C"/>
+    </radialGradient>
+    <radialGradient id="sunglow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#F6A93C" stop-opacity="0.42"/>
+      <stop offset="0.6" stop-color="#F6A93C" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#F6A93C" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="leaf" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FCF3DE"/>
+      <stop offset="0.55" stop-color="#F4E3BF"/>
+      <stop offset="1" stop-color="#E4CA98"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="232" fill="url(#bg)"/>
+  <rect width="1024" height="1024" rx="232" fill="url(#glow)"/>
+  <!-- rising sun -->
+  <circle cx="512" cy="356" r="190" fill="url(#sunglow)"/>
+  <circle cx="512" cy="356" r="102" fill="url(#sun)"/>
+  <!-- four-point kolam star and a quiet dot -->
+  <path d="M792 206 C797 232 804 239 828 242 C804 245 797 252 792 278 C787 252 780 245 756 242 C780 239 787 232 792 206 Z" fill="#F2B24C"/>
+  <circle cx="242" cy="232" r="10" fill="#F6E7C6" fill-opacity="0.85"/>
+  <!-- palm-leaf manuscript with verse marks -->
+  <g transform="rotate(-5 512 590)">
+    <path d="M214 592 C214 538 258 502 318 500 L684 496 C748 494 806 532 842 580 C806 636 748 678 684 682 L318 684 C258 682 214 646 214 592 Z" fill="url(#leaf)"/>
+    <path d="M252 596 C330 628 420 640 520 640 C620 640 716 628 804 592" fill="none" stroke="#C9933F" stroke-opacity="0.5" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="296" cy="572" r="16" fill="#24122E"/>
+    <circle cx="296" cy="572" r="16" fill="none" stroke="#C9933F" stroke-width="5"/>
+    <g fill="#2A1436" fill-opacity="0.86">
+      <circle cx="404" cy="560" r="12"/>
+      <circle cx="456" cy="560" r="12"/>
+      <circle cx="508" cy="560" r="12"/>
+      <rect x="576" y="548" width="168" height="24" rx="12"/>
+      <rect x="576" y="592" width="108" height="24" rx="12"/>
+    </g>
+  </g>
+</svg>

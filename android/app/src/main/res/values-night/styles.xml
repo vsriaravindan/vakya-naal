@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="DinamTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:textColorPrimary">#fff3f1ea</item>
+        <item name="android:textColorSecondary">#ff9c978c</item>
+        <item name="android:windowBackground">#ff000000</item>
+        <item name="android:colorControlActivated">#ffe8b84b</item>
+        <item name="android:colorControlHighlight">#33e8b84b</item>
+        <item name="android:colorPrimary">#fff3f1ea</item>
+        <item name="android:colorPrimaryDark">#ff000000</item>
+        <item name="android:colorAccent">@color/gold</item>
+        <item name="android:statusBarColor">#ff000000</item>
+        <item name="android:navigationBarColor">#ff000000</item>
+    </style>
+    <style name="LaunchTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@drawable/launch_background</item>
+        <item name="android:statusBarColor">#ff000000</item>
+        <item name="android:navigationBarColor">#ff000000</item>
+    </style>
+    <style name="NormalTheme" parent="DinamTheme" />
+</resources>

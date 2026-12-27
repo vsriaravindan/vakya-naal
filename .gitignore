@@ -1,0 +1,37 @@
+# Flutter / Dart
+.dart_tool/
+.packages
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+*.iml
+.idea/
+.vscode/
+
+# Android
+android/.gradle/
+android/local.properties
+android/app/debug/
+android/app/profile/
+android/app/release/
+android/key.properties
+*.jks
+*.keystore
+
+# Local reverse-engineering workspace (original APK, decompiled sources, tools)
+reference/
+
+# Local emulator captures (CI screenshots live in shots/e2e and are committed)
+shots/local/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Python tooling
+tools/__pycache__/
+__pycache__/
+artifacts/
+artifacts/
+tools/__pycache__/
+__pycache__/

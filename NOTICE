@@ -1,0 +1,29 @@
+Vakya Naal — traditional Vakya panchangam, jathagam and gochara for Android
+Copyright (C) 2026 Sri Aravindan
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU Affero General Public License as published by the Free
+Software Foundation, either version 3 of the License, or (at your option) any
+later version. See LICENSE.
+
+Third-party components and data
+-------------------------------
+- Vakyakarana with Laghuprakasika by Sundararaja, edited by T. S. Kuppanna
+  Sastri and K. V. Sarma (Kuppuswami Sastri Research Institute, Madras, 1962).
+  The Kali ahargana, Bhupajna Sun, Moon table, star-planet Mandala/Cycle
+  tables, precession, Cara, Rasimanas and Lagna rules follow this text.
+- PyJHora 5.0.8.5, Copyright (C) Sundar Sundaresan and contributors,
+  AGPL-3.0-or-later (https://pypi.org/project/PyJHora/). Open-source
+  implementation of the Vakyakarana rules; assets/data/vakya_tables.json is
+  exported from its Vakya tables, its vakya_panchanga module is the reference
+  in the tests, and lib/core/ashtakavarga_tables.dart is generated from its
+  Parashari Ashtakavarga tables.
+- GeoNames (https://www.geonames.org/), CC BY 4.0. Place names and
+  coordinates in assets/data/places.json come from the GeoNames extract
+  bundled with PyJHora plus an additional Tamil Nadu list.
+- Instrument Serif, Copyright 2022 The Instrument Serif Project Authors,
+  SIL Open Font License 1.1 (assets/fonts/instrument_serif.otf).
+- Vakya Naal name and mark (design/logo.svg, the Android vector drawables and
+  the in-app mark) are part of this project, built by Sri Aravindan.
+- This is an independent project; not affiliated with or endorsed by any
+  traditional panchangam publisher.

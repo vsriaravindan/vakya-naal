@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="accent">#ffb33a2b</color>
+    <color name="card">#ffffffff</color>
+    <color name="gold">#ffb0741e</color>
+    <color name="gold_deep">#ffa07600</color>
+    <color name="icon_bg">#ff1c1a3a</color>
+    <color name="ink">#ff1e1a2b</color>
+    <color name="ink_soft">#ff6e675c</color>
+    <color name="launcher_bg">#ff21112c</color>
+    <color name="line">#ffe6e6e6</color>
+    <color name="paper">#fff5eee0</color>
+</resources>
