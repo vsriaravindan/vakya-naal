@@ -1,5 +1,34 @@
 # Changelog
 
+## [1.1.0] — 2026-12-27
+
+Full Tamil interface across Vakya Naal.
+
+### Added
+
+- **English / தமிழ் language switch** in More → App language, persisted in
+  preferences and applied immediately across the app.
+- **Complete Tamil UI** — tabs, Today hero, week strip, Vakya calendar, day
+  panchangam, jathagam chart/planets/dasha/transits/ashtakavarga, gochara,
+  muhurta, vratham dialogs, shraddha dates/explanations, Vakya About page,
+  pickers, toasts, alerts, dynamic sentences, Tamil month/weekday names, Tamil
+  ordinals and Tamil calendar tithi codes.
+- **Tamil Android notifications** — Chandra Ashtamam title, body, times,
+  rasi names, notification channel name/description and the Tamil launcher
+  label (`values-ta/strings.xml`: வாக்கிய நாள்).
+- Tamil tests: core localization, persisted setting, all tabs/sub-tabs and
+  dialogs/pickers rendered without overflow, and English↔Tamil switching.
+
+### Verified
+
+- `flutter analyze`: 0 issues; `flutter test test/`: 90/90 passed.
+- Release APK: 51,948,073 bytes, sha256
+  `90195017d6f68eb8add6bcdb26004a3624677c86dce7e9186723f25afdced473`;
+  manifest versionName 1.1.0, versionCode 2, no `INTERNET`.
+- Android 34 emulator e2e via GitHub Actions: 55 rendered captures in
+  `shots/e2e/` including 14 Tamil screens; real WallpaperManager apply/restore;
+  alarms and native state file verified.
+
 ## [1.0.0] — 2026-12-27
 
 First release of Vakya Naal, a separate Android app for the traditional
