@@ -35,9 +35,10 @@ The mark is a golden sun rising above a cream palm-leaf manuscript
 | Engine vs PyJHora 5.0.8.5 `vakya_panchanga` | 13 panchanga cases (1900–2149): tithi, nakshatra, yoga, karana exact; nine graha signs exact, degrees ≤ 0.002°; Lagna ≤ 0.01°; Vakya sunrise/sunset within 1 minute. 3 birth charts: Rasi ≤ 0.01°, Navamsa exact, Moon nakshatra/pada exact, Vimshottari (Vakya year) lords and dates, BAV & SAV exact |
 | `flutter build apk --release` | built, 51.7 MB (51,701,933 bytes); sha256 `d8d82ce69b5617240230db12afd149d42508d09b2c7401f7bf451bc50c3d5ad5` |
 | Release manifest | `app.vakyanaal.calendar`, label **Vakya Naal**, versionName `1.0.0`, versionCode `1`, targetSdk 35, compileSdk 36; permissions SET_WALLPAPER, READ_EXTERNAL_STORAGE (≤32), RECEIVE_BOOT_COMPLETED, READ_MEDIA_IMAGES, POST_NOTIFICATIONS — **no `INTERNET`** |
-| CI `unit` job + `e2e` job (Android API 34 emulator) | PENDING_CI |
+| CI `unit` job + `e2e` job (Android API 34 emulator) | **green** — [run 52095481994](https://github.com/vsriaravindan/vakya-naal/actions/runs/52095481994) on commit `9042fc9` (attempt 2 after the known live-binding hang); 41 captures (startup + 40 checkpoints), real WallpaperManager apply + restore, `DailyReceiver` + `ChandraAlertReceiver` registered for `app.vakyanaal.calendar`, `vakyanaal_state.json` written by a normal launch, no crash lines in logcat |
 
-Screens from the emulator run are committed under [`shots/e2e/`](shots/e2e).
+Screens from the emulator run are committed under [`shots/e2e/`](shots/e2e)
+(41 in-app rendered captures: startup frame + 40 checkpoints).
 Release notes: [`docs/RELEASE-1.0.0.md`](docs/RELEASE-1.0.0.md).
 Full method and sources: [`docs/DATA.md`](docs/DATA.md).
 

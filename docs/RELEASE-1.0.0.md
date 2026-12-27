@@ -40,7 +40,7 @@ permission, built by **Sri Aravindan**.
 | Vs PyJHora 5.0.8.5 `vakya_panchanga` | 13 panchanga cases 1900–2149 (tithi, nakshatra, yoga, karana exact; grahas ≤ 0.002°; Lagna ≤ 0.01°; sunrise/sunset within 1 min); 3 birth charts (Rasi, Navamsa, Moon nakshatra/pada, dasha, BAV/SAV exact) |
 | Release APK | 51.7 MB (51,701,933 bytes), sha256 `d8d82ce69b5617240230db12afd149d42508d09b2c7401f7bf451bc50c3d5ad5` |
 | Release manifest | `app.vakyanaal.calendar`, label **Vakya Naal**, versionName `1.0.0`, versionCode `1`, targetSdk 35, compileSdk 36; no `INTERNET` permission |
-| CI (unit + Android API 34 emulator e2e) | PENDING_CI |
+| CI (unit + Android API 34 emulator e2e) | **green** — [run 52095481994](https://github.com/vsriaravindan/vakya-naal/actions/runs/52095481994) on commit `9042fc9` (attempt 2 after the known live-binding hang; unit + unit/widget tests green); 41 captures in `shots/e2e/` including the About screen with the new Vakya Naal mark, real WallpaperManager apply + restore, both daily alarms and `vakyanaal_state.json`, no crash lines in logcat |
 
 ## Install
 
