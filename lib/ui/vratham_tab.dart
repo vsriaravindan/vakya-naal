@@ -11,6 +11,7 @@ import 'glyphs.dart';
 import 'kit.dart';
 import 'palette.dart';
 import 'widgets.dart';
+import 'txt.dart';
 
 class VrathamTab extends StatefulWidget {
   const VrathamTab({super.key, required this.controller});
@@ -115,7 +116,7 @@ class _VrathamTabState extends State<VrathamTab> {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
                     decoration: BoxDecoration(color: _flashBg, borderRadius: BorderRadius.circular(3)),
-                    child: Text(
+                    child: Txt(
                       _flashText ?? '',
                       style: monoStyle(9.5, weight: FontWeight.bold, em: 0.06, color: _flashFg),
                     ),
@@ -143,9 +144,9 @@ class _VrathamTabState extends State<VrathamTab> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(o.name, style: displayStyle(17, color: p.ink, height: 1.15)),
+                    Txt(o.name, style: displayStyle(17, color: p.ink, height: 1.15)),
                     const SizedBox(height: 2),
-                    Text(ruleText(o.tithis), style: sansStyle(12.5, color: p.inkSoft, height: 1.25)),
+                    Txt(ruleText(o.tithis), style: sansStyle(12.5, color: p.inkSoft, height: 1.25)),
                   ],
                 ),
               ),
@@ -163,7 +164,7 @@ class _VrathamTabState extends State<VrathamTab> {
           if (o.restoreUri.isEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 4),
-              child: Text(
+              child: Txt(
                 'Android blocks reading your current wallpaper, so set a restore image if you want it put back automatically.',
                 style: sansStyle(11, color: p.vermilion, height: 1.25),
               ),
@@ -333,7 +334,7 @@ class _AddObservanceFormState extends State<_AddObservanceForm> {
         formLabel(p, 'Tithis'),
         Padding(
           padding: const EdgeInsets.fromLTRB(2, 6, 0, 2),
-          child: Text(_summary, style: monoStyle(11, color: p.inkSoft, height: 1.3)),
+          child: Txt(_summary, style: monoStyle(11, color: p.inkSoft, height: 1.3)),
         ),
         Wrap(
           children: [
@@ -349,13 +350,13 @@ class _AddObservanceFormState extends State<_AddObservanceForm> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (_wallpaper.isNotEmpty)
-                  Text('Wallpaper: chosen', style: monoStyle(10.5, color: p.patina)),
+                  Txt('Wallpaper: chosen', style: monoStyle(10.5, color: p.patina)),
                 if (_restore.isNotEmpty)
-                  Text('Restore image: chosen', style: monoStyle(10.5, color: p.patina)),
+                  Txt('Restore image: chosen', style: monoStyle(10.5, color: p.patina)),
                 if (_status != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 2),
-                    child: Text(_status!, style: sansStyle(11.5, color: _statusColor ?? p.inkSoft)),
+                    child: Txt(_status!, style: sansStyle(11.5, color: _statusColor ?? p.inkSoft)),
                   ),
               ],
             ),

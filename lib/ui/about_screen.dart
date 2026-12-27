@@ -4,6 +4,7 @@ import '../core/dinam_controller.dart';
 import 'kit.dart';
 import 'logo.dart';
 import 'palette.dart';
+import 'txt.dart';
 import 'widgets.dart';
 
 class AboutScreen extends StatelessWidget {
@@ -18,7 +19,7 @@ class AboutScreen extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        BackHeader(title: 'About Vakya Naal', subtitle: 'Version 1.0.0 · Tamil Vakya panchangam', onBack: c.closeOverlay),
+        BackHeader(title: 'About Vakya Naal', subtitle: 'Version 1.1.0 · Tamil Vakya panchangam', onBack: c.closeOverlay),
         NightPanel(
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
           child: Column(
@@ -36,16 +37,16 @@ class AboutScreen extends StatelessWidget {
                         FittedBox(
                           fit: BoxFit.scaleDown,
                           alignment: Alignment.centerLeft,
-                          child: Text('Vakya Naal', style: displayStyle(46, color: p.onNight, height: 0.95)),
+                          child: Txt('Vakya Naal', style: displayStyle(46, color: p.onNight, height: 0.95)),
                         ),
-                        Text('வாக்கிய நாள்', style: tamilStyle(20, color: p.saffron, weight: FontWeight.w700)),
+                        Txt('வாக்கிய நாள்', style: tamilStyle(20, color: p.saffron, weight: FontWeight.w700)),
                       ],
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 10),
-              Text(
+              Txt(
                 'A Tamil panchangam and jyotish companion built on the traditional Vakya (Vakyakarana) method — Kali ahargana, the Vakya tables, Vakya sunrise and udayamana Lagna, all computed on your phone.',
                 style: sansStyle(13.5, color: p.onNight, height: 1.5),
               ),
@@ -59,7 +60,7 @@ class AboutScreen extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 10),
-              Text(
+              Txt(
                 'INDEPENDENT BUILD · built by Sri Aravindan on the Vakyakarana rules. Not affiliated with or endorsed by any traditional panchangam publisher.',
                 style: sansStyle(11.5, color: p.nightSoft, height: 1.45),
               ),
@@ -71,9 +72,10 @@ class AboutScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('What is inside Vakya Naal', style: displayStyle(22, color: p.ink, height: 1.05)),
+              Txt('What is inside Vakya Naal', style: displayStyle(22, color: p.ink, height: 1.05)),
               const SizedBox(height: 8),
               for (final line in const [
+                'Full Tamil interface: switch English / தமிழ் in More → App language. Every label, reading, dialog, date and alert is translated, and the choice is remembered.',
                 'Vakya panchangam: tithi, nakshatra, yoga, karana, Tamil solar month, Rahu kalam, Yamagandam, Kuligai, Abhijit, Brahma muhurta and the 16-part Gowri panchangam — read at Vakya sunrise or sunset.',
                 'Jathagam: Rasi and Navamsa charts, nine grahas with degree, nakshatra pada, house and dignity, Kuja dosha and the janma nakshatra day.',
                 'Vimshottari dasha in three levels from the Vakya Moon, using the Vakya (Surya Siddhanta) year of 365.2587565 days.',
@@ -90,7 +92,7 @@ class AboutScreen extends StatelessWidget {
                         child: Icon(Icons.check_circle_rounded, size: 15, color: p.good),
                       ),
                       const SizedBox(width: 8),
-                      Expanded(child: Text(line, style: sansStyle(12.5, color: p.ink, height: 1.42))),
+                      Expanded(child: Txt(line, style: sansStyle(12.5, color: p.ink, height: 1.42))),
                     ],
                   ),
                 ),
@@ -103,7 +105,7 @@ class AboutScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Where the numbers come from', style: displayStyle(22, color: p.ink, height: 1.05)),
+              Txt('Where the numbers come from', style: displayStyle(22, color: p.ink, height: 1.05)),
               const SizedBox(height: 6),
               LedgerRow(
                 label: 'Vakya model',
@@ -149,9 +151,9 @@ class AboutScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Vakya is not Drik', style: displayStyle(22, color: p.ink, height: 1.05)),
+              Txt('Vakya is not Drik', style: displayStyle(22, color: p.ink, height: 1.05)),
               const SizedBox(height: 6),
-              Text(
+              Txt(
                 'Vakya panchangams are traditional arithmetic almanacs, so they can differ from Drik (modern ephemeris) panchangams by hours in tithi and nakshatra and by a day on festivals. Here Makara Sankranti (Thai 1) falls on 15 Jan 2027, while Drik places it on 14 Jan 2027; on 27 Dec 2026 the Vakya tithi at sunrise and sunset is Krsna Chaturthi where Drik reads Panchami. Vakya Naal uses no Swiss Ephemeris positions: all nine grahas, sunrise/sunset and Lagna come from the Vakya rules.',
                 style: sansStyle(12.5, color: p.inkSoft, height: 1.45),
               ),
@@ -164,9 +166,9 @@ class AboutScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Your data stays here', style: displayStyle(22, color: p.ink, height: 1.05)),
+              Txt('Your data stays here', style: displayStyle(22, color: p.ink, height: 1.05)),
               const SizedBox(height: 6),
-              Text(
+              Txt(
                 'Location, birth details, observances, shraddha records and wallpaper state live only in the app\'s private storage. Nothing is uploaded, and the app does not ask for INTERNET. Clearing data removes all of it, including the saved wallpaper copy.',
                 style: sansStyle(12.5, color: p.inkSoft, height: 1.45),
               ),

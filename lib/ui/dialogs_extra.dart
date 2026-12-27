@@ -2,10 +2,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/dinam_controller.dart';
 import '../core/formats.dart';
+import '../core/l10n.dart';
 import '../core/tithi.dart';
 import 'glyphs.dart';
 import 'palette.dart';
 import 'widgets.dart';
+import 'txt.dart';
 
 /// Location picker / manual coordinates dialog.
 Future<void> showLocationDialog(BuildContext context, DinamController c) async {
@@ -163,20 +165,20 @@ class _BirthFormState extends State<_BirthForm> {
         ),
         Padding(
           padding: const EdgeInsets.only(left: 2, bottom: 6),
-          child: Text(
+          child: Txt(
             'Place of birth sets the Lagna. Search the town or district and pick it from the list.',
             style: sansStyle(11.5, color: p.inkSoft, height: 1.3),
           ),
         ),
         formLabel(p, 'Chandra rasi (if known)'),
         DinamDropdown(
-          options: ['From birth details', ...Tithi.signs],
+          options: [tr('From birth details'), for (var i = 0; i < 12; i++) lRasi(i)],
           selected: _rasi,
           onChanged: (v) => setState(() => _rasi = v),
         ),
         formLabel(p, 'Nakshatra (if known)'),
         DinamDropdown(
-          options: ['From birth details', ...Tithi.nakshatras],
+          options: [tr('From birth details'), for (var i = 0; i < 27; i++) lNak(i)],
           selected: _nak,
           onChanged: (v) => setState(() => _nak = v),
         ),

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'logo.dart';
 import 'palette.dart';
+import 'txt.dart';
 
 /// In-app splash: the Vakya Naal mark (sun rising over a palm-leaf
 /// manuscript) on a plum night, then the wordmark, Tamil name and credit.
@@ -97,13 +98,13 @@ class _SplashOverlayState extends State<SplashOverlay> with SingleTickerProvider
                                 child: Column(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Text(
+                                    Txt(
                                       'Vakya Naal',
                                       textAlign: TextAlign.center,
                                       style: displayStyle(48, color: p.onNight, height: 1.0),
                                     ),
                                     const SizedBox(height: 4),
-                                    Text(
+                                    Txt(
                                       'வாக்கிய நாள்',
                                       textAlign: TextAlign.center,
                                       style: tamilStyle(19, color: p.saffron, weight: FontWeight.w700),
@@ -115,7 +116,7 @@ class _SplashOverlayState extends State<SplashOverlay> with SingleTickerProvider
                             const SizedBox(height: 12),
                             Opacity(
                               opacity: subAlpha,
-                              child: Text(
+                              child: Txt(
                                 'Tamil Vakya panchangam · jathagam · gochara',
                                 textAlign: TextAlign.center,
                                 style: sansStyle(12, weight: FontWeight.w500, color: p.nightSoft, em: 0.04),
@@ -130,10 +131,16 @@ class _SplashOverlayState extends State<SplashOverlay> with SingleTickerProvider
                         bottom: 44,
                         child: Opacity(
                           opacity: creditAlpha,
-                          child: Text(
+                          child: Txt(
                             'SRI ARAVINDAN',
                             textAlign: TextAlign.center,
-                            style: sansStyle(10, weight: FontWeight.w600, em: 0.3, color: p.nightSoft, height: 1.2),
+                            style: sansStyle(
+                              10,
+                              weight: FontWeight.w600,
+                              em: 0.3,
+                              color: p.nightSoft,
+                              height: 1.2,
+                            ),
                           ),
                         ),
                       ),
@@ -148,6 +155,7 @@ class _SplashOverlayState extends State<SplashOverlay> with SingleTickerProvider
     );
   }
 
+  /// 0..1 progress of a segment starting at [delayMs] with [durMs].
   static double _seg(double t, double delayMs, double durMs, Curve curve) {
     final x = ((t - delayMs) / durMs).clamp(0.0, 1.0);
     return curve.transform(x);

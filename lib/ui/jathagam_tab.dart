@@ -5,15 +5,20 @@ import '../core/dasha.dart';
 import '../core/dinam_controller.dart';
 import '../core/formats.dart';
 import '../core/jyotisha.dart';
+import '../core/l10n.dart';
 import '../core/names.dart';
 import '../core/tithi.dart';
 import 'dialogs_extra.dart';
 import 'display.dart';
 import 'kit.dart';
 import 'palette.dart';
+import 'txt.dart';
 
 const List<String> signShort = [
   'Mes', 'Rish', 'Mith', 'Kad', 'Sim', 'Kan', 'Thu', 'Vri', 'Dha', 'Mak', 'Kum', 'Mee',
+];
+const List<String> signShortTa = [
+  'மேஷ்', 'ரிஷ', 'மிது', 'கட', 'சிம்', 'கன்', 'துலா', 'விரி', 'தனு', 'மக', 'கும்ப', 'மீன',
 ];
 
 /// South Indian fixed chart layout: sign index per 4x4 cell (-1 = centre).
@@ -57,7 +62,7 @@ class _JathagamTabState extends State<JathagamTab> {
       children: [
         PageTitle(
           title: 'Jathagam',
-          subtitle: '${c.prefs.birthName} · $birthDate, $birthTime · ${chart.place}',
+          subtitle: '${lDefault(c.prefs.birthName)} · $birthDate, $birthTime · ${lDefault(chart.place)}',
           trailing: GhostButton('Edit', key: const ValueKey('jathagam_edit'), icon: Icons.edit_rounded, dense: true, onTap: () => showBirthDialog(context, c)),
         ),
         SingleChildScrollView(
@@ -100,8 +105,8 @@ class _JathagamTabState extends State<JathagamTab> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(_navamsa ? 'Navamsa · D9' : 'Rasi · D1', style: displayStyle(24, color: p.onNight, height: 1.05)),
-                      Text(_navamsa ? 'நவாம்சம்' : 'ராசி', style: tamilStyle(12.5, color: p.nightSoft)),
+                      Txt(_navamsa ? 'Navamsa · D9' : 'Rasi · D1', style: displayStyle(24, color: p.onNight, height: 1.05)),
+                      Txt(_navamsa ? 'நவாம்சம்' : 'ராசி', style: tamilStyle(12.5, color: p.nightSoft)),
                     ],
                   ),
                 ),
@@ -121,11 +126,11 @@ class _JathagamTabState extends State<JathagamTab> {
               lagnaSign: lagnaSign,
               title: _navamsa ? 'Navamsa' : 'Rasi',
               subtitle: _navamsa
-                  ? 'Lagna in ${rasiNames[lagnaSign]}'
-                  : 'Lagna ${rasiNames[lagnaSign]} ${chart.lagna.degreeText}',
+                  ? trArgs('Lagna in {rasi}', {'rasi': lRasi(lagnaSign)})
+                  : trArgs('Lagna {rasi} {deg}', {'rasi': lRasi(lagnaSign), 'deg': chart.lagna.degreeText}),
             ),
             const SizedBox(height: 10),
-            Text(
+            Txt(
               'South Indian chart, fixed signs. La is Lagna; Su Ch Se Bu Gu Sk Sa Ra Ke are the nine grahas placed by sign.',
               style: sansStyle(11, color: p.nightSoft, height: 1.35),
             ),
@@ -137,32 +142,41 @@ class _JathagamTabState extends State<JathagamTab> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('At a glance', style: displayStyle(22, color: p.ink, height: 1.05)),
+            Txt('At a glance', style: displayStyle(22, color: p.ink, height: 1.05)),
             const SizedBox(height: 4),
             LedgerRow(
               label: 'Lagna',
-              value: '${rasiNames[chart.lagna.sign]} ${chart.lagna.degreeText}',
-              sub: '${rasiTamil[chart.lagna.sign]} · ${nakshatraNames[chart.lagna.nakshatra]} pada ${chart.lagna.pada} · lord $lagnaLord',
+              value: '${lRasi(chart.lagna.sign)} ${chart.lagna.degreeText}',
+              sub: L10n.isTa
+                  ? '${lRasi(chart.lagna.sign)} · ${lNak(chart.lagna.nakshatra)} ${lPada(chart.lagna.pada)} · அதிபதி ${lLord(lagnaLord)}'
+                  : '${rasiTamil[chart.lagna.sign]} · ${nakshatraNames[chart.lagna.nakshatra]} pada ${chart.lagna.pada} · lord $lagnaLord',
               dense: true,
             ),
             LedgerRow(
               label: 'Chandra',
               value: '${natalMoon.rasi} ${natalMoon.degreeText}',
-              sub: '${natalMoon.rasiScript} · ${natalMoon.nakshatraName} pada ${natalMoon.pada}',
+              sub: L10n.isTa
+                  ? '${natalMoon.rasiScript} · ${natalMoon.nakshatraName} ${lPada(natalMoon.pada)}'
+                  : '${natalMoon.rasiScript} · ${natalMoon.nakshatraName} pada ${natalMoon.pada}',
               icon: Icons.brightness_3_rounded,
               dense: true,
             ),
             LedgerRow(
               label: 'At birth',
               value: chart.tithiName,
-              sub: '${tithiScript(chart.tithi)} · ${yogaNames[chart.yoga]} yoga · ${chart.karanaName} karana',
+              sub: L10n.isTa
+                  ? '${tithiScript(chart.tithi)} · ${lYoga(chart.yoga)} யோகம் · ${chart.karanaName} கரணம்'
+                  : '${tithiScript(chart.tithi)} · ${yogaNames[chart.yoga]} yoga · ${chart.karanaName} karana',
               dense: true,
             ),
             LedgerRow(
               label: 'Kuja dosha',
               value: chart.manglikFromLagna() || chart.manglikFromMoon() ? 'Mars in a dosha house' : 'None from Lagna or Chandra',
               valueColor: chart.manglikFromLagna() || chart.manglikFromMoon() ? p.bad : p.good,
-              sub: 'Mars is ${chart.planets[2].house} from Lagna and ${(((chart.planets[2].sign - natalMoon.sign) + 12) % 12) + 1} from Chandra',
+              sub: trArgs('Mars is {a} from Lagna and {b} from Chandra', {
+                'a': '${chart.planets[2].house}',
+                'b': '${(((chart.planets[2].sign - natalMoon.sign) + 12) % 12) + 1}',
+              }),
               dense: true,
             ),
           ],
@@ -202,17 +216,20 @@ class _JathagamTabState extends State<JathagamTab> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Janma nakshatra day', style: labelStyle(12, color: p.inkSoft, strong: true)),
+                    Txt('Janma nakshatra day', style: labelStyle(12, color: p.inkSoft, strong: true)),
                     const SizedBox(height: 2),
-                    Text(dateEeeeDMMMMY(janma.$1), style: displayStyle(21, color: p.ink, height: 1.1)),
-                    Text(
-                      '${nakshatraNames[chart.nakshatra]} at sunrise in your birth month · ${janma.$2 <= 0 ? 'today' : 'in ${janma.$2} days'}',
+                    Txt(dateEeeeDMMMMY(janma.$1), style: displayStyle(21, color: p.ink, height: 1.1)),
+                    Txt(
+                      trArgs('{nak} at sunrise in your birth month · {when}', {
+                        'nak': lNak(chart.nakshatra),
+                        'when': janma.$2 <= 0 ? tr('today') : trArgs('in {n} days', {'n': '${janma.$2}'}),
+                      }),
                       style: sansStyle(11.5, color: p.inkSoft, height: 1.3),
                     ),
                   ],
                 ),
               ),
-              Pill(janma.$2 <= 0 ? 'Today' : '${janma.$2}d', tone: 'gold', dense: true),
+              Pill(janma.$2 <= 0 ? 'Today' : (L10n.isTa ? '${janma.$2} நா.' : '${janma.$2}d'), tone: 'gold', dense: true),
             ],
           ),
         ),
@@ -242,17 +259,20 @@ class _JathagamTabState extends State<JathagamTab> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Running now', style: sansStyle(12, color: p.nightSoft, weight: FontWeight.w600)),
+            Txt('Running now', style: sansStyle(12, color: p.nightSoft, weight: FontWeight.w600)),
             const SizedBox(height: 4),
-            Text('${maha.lord} dasha', style: displayStyle(38, color: p.onNight, height: 1.0)),
+            Txt(trArgs('{lord} dasha', {'lord': lLord(maha.lord)}), style: displayStyle(38, color: p.onNight, height: 1.0)),
             const SizedBox(height: 4),
-            Text(
-              '${active[1].lord} antardasha · ${active[2].lord} pratyantar',
+            Txt(
+              trArgs('{antar} antardasha · {pratyantar} pratyantar', {
+                'antar': lLord(active[1].lord),
+                'pratyantar': lLord(active[2].lord),
+              }),
               style: sansStyle(14, color: p.onNight, weight: FontWeight.w600),
             ),
             const SizedBox(height: 2),
-            Text(
-              'Ends ${dateDMonY(active[1].endMs)} · maha ends ${dateDMonY(maha.endMs)}',
+            Txt(
+              trArgs('Ends {a} · maha ends {b}', {'a': dateDMonY(active[1].endMs), 'b': dateDMonY(maha.endMs)}),
               style: sansStyle(12, color: p.nightSoft),
             ),
             const SizedBox(height: 12),
@@ -269,17 +289,23 @@ class _JathagamTabState extends State<JathagamTab> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(dateDMonY(maha.startMs), style: sansStyle(11, color: p.nightSoft)),
-                Text('${(progress * 100).round()}%', style: sansStyle(11, color: p.onNight, weight: FontWeight.w700)),
-                Text(dateDMonY(maha.endMs), style: sansStyle(11, color: p.nightSoft)),
+                Txt(dateDMonY(maha.startMs), style: sansStyle(11, color: p.nightSoft)),
+                Txt('${(progress * 100).round()}%', style: sansStyle(11, color: p.onNight, weight: FontWeight.w700)),
+                Txt(dateDMonY(maha.endMs), style: sansStyle(11, color: p.nightSoft)),
               ],
             ),
             const SizedBox(height: 12),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
               decoration: BoxDecoration(color: p.onNight.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(14)),
-              child: Text(
-                'Balance at birth: $balY years, $balM months, $balD days of ${tree.birthLord} dasha. ${dashaGloss(tree.birthLord)}',
+              child: Txt(
+                trArgs('Balance at birth: {y} years, {m} months, {d} days of {lord} dasha. {gloss}', {
+                  'y': '$balY',
+                  'm': '$balM',
+                  'd': '$balD',
+                  'lord': lLord(tree.birthLord),
+                  'gloss': dashaGloss(tree.birthLord),
+                }),
                 style: sansStyle(12, color: p.onNight, height: 1.4),
               ),
             ),
@@ -339,13 +365,23 @@ class _JathagamTabState extends State<JathagamTab> {
           children: [
             Row(
               children: [
-                Expanded(child: Text('Sade Sati', style: displayStyle(22, color: p.ink, height: 1.05))),
+                Expanded(child: Txt('Sade Sati', style: displayStyle(22, color: p.ink, height: 1.05))),
                 Pill(ss.active ? ss.label : 'Not in Sade Sati', tone: ss.active ? 'bad' : 'good', dense: true, fontSize: 11),
               ],
             ),
             const SizedBox(height: 6),
-            Text(
-              'Sani is in ${rasiNames[ss.saturnSign]} (${rasiTamil[ss.saturnSign]}), the ${ordinal(ss.house)} from your Chandra in ${rasiNames[natal]}. Sade Sati runs through the 12th, 1st and 2nd; Ashtama Sani is the 8th.',
+            Txt(
+              trArgs(
+                L10n.isTa
+                    ? 'Sani is in {rasi}, the {house} from your Chandra in {natal}. Sade Sati runs through the 12th, 1st and 2nd; Ashtama Sani is the 8th.'
+                    : 'Sani is in {rasi} ({script}), the {house} from your Chandra in {natal}. Sade Sati runs through the 12th, 1st and 2nd; Ashtama Sani is the 8th.',
+                {
+                  'rasi': L10n.isTa ? lRasi(ss.saturnSign) : rasiNames[ss.saturnSign],
+                  'script': rasiTamil[ss.saturnSign],
+                  'house': ordinal(ss.house),
+                  'natal': lRasi(natal),
+                },
+              ),
               style: sansStyle(12.5, color: p.inkSoft, height: 1.4),
             ),
           ],
@@ -363,9 +399,9 @@ class _JathagamTabState extends State<JathagamTab> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Gochara for ${rasiNames[natal]}', style: displayStyle(26, color: p.onNight, height: 1.05)),
+                      Txt(trArgs('Gochara for {rasi}', {'rasi': lRasi(natal)}), style: displayStyle(26, color: p.onNight, height: 1.05)),
                       const SizedBox(height: 2),
-                      Text('Transits from your Chandra rasi · today', style: sansStyle(11.5, color: p.nightSoft)),
+                      Txt('Transits from your Chandra rasi · today', style: sansStyle(11.5, color: p.nightSoft)),
                     ],
                   ),
                 ),
@@ -374,15 +410,15 @@ class _JathagamTabState extends State<JathagamTab> {
                   children: [
                     StarDots(reading.stars, size: 9, color: p.saffron, inactive: const Color(0xFF3A466F)),
                     const SizedBox(height: 4),
-                    Text('${reading.stars}/5', style: displayStyle(24, color: p.onNight, height: 1.0)),
+                    Txt('${reading.stars}/5', style: displayStyle(24, color: p.onNight, height: 1.0)),
                   ],
                 ),
               ],
             ),
             const SizedBox(height: 8),
-            Text(reading.headline, style: sansStyle(14, color: p.onNight, weight: FontWeight.w700)),
+            Txt(reading.headline, style: sansStyle(14, color: p.onNight, weight: FontWeight.w700)),
             const SizedBox(height: 3),
-            Text(reading.summary, style: sansStyle(13, color: p.onNight, height: 1.45)),
+            Txt(reading.summary, style: sansStyle(13, color: p.onNight, height: 1.45)),
             const SizedBox(height: 8),
             for (final f in reading.positives.take(2))
               _FactorLine(phrase: f.phrase, good: true),
@@ -400,7 +436,7 @@ class _JathagamTabState extends State<JathagamTab> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Flexible(
-                      child: Text(
+                      child: Txt(
                         'Full gochara for all rasis',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -422,12 +458,12 @@ class _JathagamTabState extends State<JathagamTab> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Moon now', style: displayStyle(22, color: p.ink, height: 1.05)),
+            Txt('Moon now', style: displayStyle(22, color: p.ink, height: 1.05)),
             const SizedBox(height: 4),
             LedgerRow(
               label: 'Chandra',
-              value: '${rasiNames[moonSign]} · ${moonNak > 26 ? '' : nakshatraNames[moonNak]}',
-              sub: '${ordinal(currentMoonHouse)} from your Chandra',
+              value: '${lRasi(moonSign)} · ${moonNak > 26 ? '' : lNak(moonNak)}',
+              sub: trArgs('{ord} from your Chandra', {'ord': ordinal(currentMoonHouse)}),
               icon: Icons.brightness_3_rounded,
               dense: true,
             ),
@@ -475,7 +511,7 @@ class _JathagamTabState extends State<JathagamTab> {
     final av = chart.ashtakavarga;
     final lagnaSign = chart.lagna.sign;
     final selected = _avIndex.clamp(0, 7);
-    final title = selected < 7 ? planetTamilNames[selected] : 'Lagna';
+    final title = selected < 7 ? (L10n.isTa ? lLord(planetTamilNames[selected]) : planetTamilNames[selected]) : tr('Lagna');
     return [
       SectionHead(
         title: 'Sarvashtakavarga',
@@ -495,7 +531,7 @@ class _JathagamTabState extends State<JathagamTab> {
                       width: 76,
                       child: Row(
                         children: [
-                          Flexible(child: Text(rasiNames[r], style: sansStyle(12.5, color: p.ink, weight: FontWeight.w600))),
+                          Flexible(child: Txt(lRasi(r), style: sansStyle(12.5, color: p.ink, weight: FontWeight.w600))),
                           if (r == lagnaSign) ...[
                             const SizedBox(width: 4),
                             Container(width: 5, height: 5, decoration: BoxDecoration(color: p.gold, shape: BoxShape.circle)),
@@ -524,7 +560,7 @@ class _JathagamTabState extends State<JathagamTab> {
                     const SizedBox(width: 10),
                     SizedBox(
                       width: 24,
-                      child: Text('${av.sav[r]}', textAlign: TextAlign.right, style: sansStyle(13, color: p.ink, weight: FontWeight.w700)),
+                      child: Txt('${av.sav[r]}', textAlign: TextAlign.right, style: sansStyle(13, color: p.ink, weight: FontWeight.w700)),
                     ),
                   ],
                 ),
@@ -571,9 +607,9 @@ class _JathagamTabState extends State<JathagamTab> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('$title in the twelve rasis', style: displayStyle(21, color: p.ink, height: 1.05)),
+            Txt(trArgs('{title} in the twelve rasis', {'title': title}), style: displayStyle(21, color: p.ink, height: 1.05)),
             const SizedBox(height: 4),
-            Text('Rows in the classical table: seven grahas and Lagna each give a point in specific houses counted from themselves. Summed here for $title.', style: sansStyle(12, color: p.inkSoft, height: 1.4)),
+            Txt(trArgs('Rows in the classical table: seven grahas and Lagna each give a point in specific houses counted from themselves. Summed here for {title}.', {'title': title}), style: sansStyle(12, color: p.inkSoft, height: 1.4)),
             const SizedBox(height: 12),
             LayoutBuilder(
               builder: (context, box) {
@@ -595,9 +631,9 @@ class _JathagamTabState extends State<JathagamTab> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(rasiNames[r], style: sansStyle(11, color: p.inkSoft, weight: FontWeight.w600)),
+                            Txt(lRasi(r), style: sansStyle(11, color: p.inkSoft, weight: FontWeight.w600)),
                             const SizedBox(height: 2),
-                            Text('${av.bav[selected][r]}', style: displayStyle(25, color: p.ink, height: 1.0)),
+                            Txt('${av.bav[selected][r]}', style: displayStyle(25, color: p.ink, height: 1.0)),
                           ],
                         ),
                       ),
@@ -606,7 +642,7 @@ class _JathagamTabState extends State<JathagamTab> {
               },
             ),
             const SizedBox(height: 10),
-            Text(
+            Txt(
               'Sarvashtakavarga adds the seven planetary rows. Higher totals suggest signs that carry more support for the matters they rule; they are a map, not a verdict.',
               style: sansStyle(11.5, color: p.inkSoft, height: 1.4),
             ),
@@ -623,7 +659,7 @@ class _JathagamTabState extends State<JathagamTab> {
 
 String _stamp(int ms) {
   final c = Tithi.local(ms);
-  return '${c.day} ${gregMonthsShort[c.month - 1]}, ${two(c.hour)}:${two(c.minute)}';
+  return '${c.day} ${lGregMonthShort(c.month - 1)}, ${two(c.hour)}:${two(c.minute)}';
 }
 
 // ------------------------------------------------------------- empty state
@@ -653,9 +689,9 @@ class _EmptyJathagam extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 16),
-              Text('Your jathagam, read from the sky at birth', style: displayStyle(28, color: p.onNight, height: 1.05)),
+              Txt('Your jathagam, read from the sky at birth', style: displayStyle(28, color: p.onNight, height: 1.05)),
               const SizedBox(height: 8),
-              Text(
+              Txt(
                 'Add your birth date, time and place. Vakya Naal computes your Lagna, Rasi and Navamsa charts, planetary positions, Vimshottari dasha and a guide to today\'s transits — all offline.',
                 style: sansStyle(13, color: p.nightSoft, height: 1.5),
               ),
@@ -725,9 +761,9 @@ class _FeatureCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: sansStyle(14, color: p.ink, weight: FontWeight.w700)),
+                Txt(title, style: sansStyle(14, color: p.ink, weight: FontWeight.w700)),
                 const SizedBox(height: 2),
-                Text(body, style: sansStyle(12, color: p.inkSoft, height: 1.35)),
+                Txt(body, style: sansStyle(12, color: p.inkSoft, height: 1.35)),
               ],
             ),
           ),
@@ -819,7 +855,7 @@ class _SegPill extends StatelessWidget {
           borderRadius: BorderRadius.circular(22),
           border: Border.all(color: selected ? p.ink : p.line),
         ),
-        child: Text(
+        child: Txt(
           label,
           style: sansStyle(13, weight: FontWeight.w600, color: selected ? p.paper : p.inkSoft),
         ),
@@ -857,25 +893,28 @@ class _NightToggle extends StatelessWidget {
               color: selected ? p.onNight : Colors.transparent,
               borderRadius: BorderRadius.circular(18),
             ),
-            child: Text(
+            child: Txt(
               label,
               style: sansStyle(11.5, weight: FontWeight.w700, color: selected ? p.night : p.nightSoft),
             ),
           ),
         );
-    return Container(
-      padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(
-        color: p.onNight.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: p.onNight.withValues(alpha: 0.18)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          item(left, !rightSelected, () => onChanged(false), leftKey),
-          item(right, rightSelected, () => onChanged(true), rightKey),
-        ],
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Container(
+        padding: const EdgeInsets.all(3),
+        decoration: BoxDecoration(
+          color: p.onNight.withValues(alpha: 0.08),
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: p.onNight.withValues(alpha: 0.18)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            item(left, !rightSelected, () => onChanged(false), leftKey),
+            item(right, rightSelected, () => onChanged(true), rightKey),
+          ],
+        ),
       ),
     );
   }
@@ -926,9 +965,9 @@ class _SouthChart extends StatelessWidget {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text(title, style: displayStyle(26, color: p.onNight, height: 1.0)),
+                    Txt(title, style: displayStyle(26, color: p.onNight, height: 1.0)),
                     const SizedBox(height: 3),
-                    Text(
+                    Txt(
                       subtitle,
                       textAlign: TextAlign.center,
                       maxLines: 2,
@@ -963,7 +1002,7 @@ class _SouthChart extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(signShort[sign], style: sansStyle(8.5, color: sign == lagnaSign ? p.saffron : p.nightSoft, weight: FontWeight.w600)),
+          Txt(L10n.isTa ? signShortTa[sign] : signShort[sign], style: sansStyle(8.5, color: sign == lagnaSign ? p.saffron : p.nightSoft, weight: FontWeight.w600)),
           const SizedBox(height: 1),
           Expanded(
             child: Wrap(
@@ -971,7 +1010,7 @@ class _SouthChart extends StatelessWidget {
               runSpacing: 0,
               children: [
                 for (final n in names)
-                  Text(
+                  Txt(
                     grahaLetter(n),
                     style: sansStyle(11.5, color: n == 'Lagna' ? p.saffron : p.onNight, weight: FontWeight.w700, height: 1.2),
                   ),
@@ -1013,12 +1052,14 @@ class _PlanetRow extends StatelessWidget {
                 Row(
                   children: [
                     Flexible(
-                      child: Text(planet.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: sansStyle(14, color: p.ink, weight: FontWeight.w700)),
+                      child: Txt(lLord(planet.name), maxLines: 1, overflow: TextOverflow.ellipsis, style: sansStyle(14, color: p.ink, weight: FontWeight.w700)),
                     ),
-                    const SizedBox(width: 5),
-                    Flexible(
-                      child: Text(planet.english, maxLines: 1, overflow: TextOverflow.ellipsis, style: sansStyle(11, color: p.inkSoft)),
-                    ),
+                    if (!L10n.isTa) ...[
+                      const SizedBox(width: 5),
+                      Flexible(
+                        child: Txt(planet.english, maxLines: 1, overflow: TextOverflow.ellipsis, style: sansStyle(11, color: p.inkSoft)),
+                      ),
+                    ],
                     if (planet.retrograde) ...[
                       const SizedBox(width: 6),
                       Pill('Retro', tone: 'bad', dense: true, fontSize: 9.5),
@@ -1026,12 +1067,14 @@ class _PlanetRow extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 2),
-                Text(
-                  '${planet.rasi} ${planet.degreeText} · ${planet.dignity == 'Chaya graha' ? 'Shadow graha' : planet.dignity}',
+                Txt(
+                  '${planet.rasi} ${planet.degreeText} · ${lDignity(planet.dignity == 'Chaya graha' ? 'Shadow graha' : planet.dignity)}',
                   style: sansStyle(12.5, color: p.ink, weight: FontWeight.w500),
                 ),
-                Text(
-                  '${planet.nakshatraName} · ${nakshatraScript(planet.nakshatra)} · pada ${planet.pada}',
+                Txt(
+                  L10n.isTa
+                      ? '${planet.nakshatraName} · ${lPada(planet.pada)}'
+                      : '${planet.nakshatraName} · ${nakshatraScript(planet.nakshatra)} · pada ${planet.pada}',
                   style: sansStyle(11, color: p.inkSoft, height: 1.3),
                 ),
               ],
@@ -1041,9 +1084,11 @@ class _PlanetRow extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Pill('H${planet.house}', tone: 'neutral', dense: true, fontSize: 11),
-              const SizedBox(height: 4),
-              Text(planet.script, style: tamilStyle(10.5, color: p.inkSoft)),
+              Pill(L10n.isTa ? '${planet.house}-ம் வீடு' : 'H${planet.house}', tone: 'neutral', dense: true, fontSize: 11),
+              if (!L10n.isTa) ...[
+                const SizedBox(height: 4),
+                Txt(planet.script, style: tamilStyle(10.5, color: p.inkSoft)),
+              ],
             ],
           ),
         ],
@@ -1092,9 +1137,9 @@ class _MahaRow extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Text(maha.lord, style: sansStyle(14.5, color: p.ink, weight: FontWeight.w700)),
+                      Txt(maha.lord, style: sansStyle(14.5, color: p.ink, weight: FontWeight.w700)),
                       const SizedBox(width: 6),
-                      Text('$years y', style: sansStyle(11, color: p.inkSoft, weight: FontWeight.w500)),
+                      Txt(L10n.isTa ? '$years ஆ.' : '$years y', style: sansStyle(11, color: p.inkSoft, weight: FontWeight.w500)),
                       if (isCurrent) ...[
                         const SizedBox(width: 6),
                         Pill('Now', tone: 'good', dense: true, fontSize: 9.5),
@@ -1102,7 +1147,7 @@ class _MahaRow extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 1),
-                  Text(
+                  Txt(
                     '${dateDMonY(maha.startMs)} → ${dateDMonY(maha.endMs)}',
                     style: sansStyle(11.5, color: p.inkSoft),
                   ),
@@ -1152,11 +1197,11 @@ class _AntarList extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            '${a.lord} antardasha',
+                          Txt(
+                            trArgs('{lord} antardasha', {'lord': lLord(a.lord)}),
                             style: sansStyle(12.5, color: a.contains(nowMs) ? p.ink : p.inkSoft, weight: a.contains(nowMs) ? FontWeight.w700 : FontWeight.w500),
                           ),
-                          Text(
+                          Txt(
                             '${dateDMonY(a.startMs)} → ${dateDMonY(a.endMs)}',
                             style: sansStyle(10.5, color: p.inkSoft),
                           ),
@@ -1189,7 +1234,7 @@ class _FactorLine extends StatelessWidget {
         children: [
           Icon(good ? Icons.check_circle_rounded : Icons.error_outline_rounded, size: 15, color: good ? goodColor : badColor),
           const SizedBox(width: 7),
-          Expanded(child: Text(phrase, style: sansStyle(12.5, color: const Color(0xFFF3EDE0), height: 1.35))),
+          Expanded(child: Txt(phrase, style: sansStyle(12.5, color: const Color(0xFFF3EDE0), height: 1.35))),
         ],
       ),
     );
@@ -1224,21 +1269,21 @@ class _TransitRow extends StatelessWidget {
                   runSpacing: 2,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Text(planetTamilNames[index], style: sansStyle(13.5, color: p.ink, weight: FontWeight.w700)),
-                    Text('in ${rasiNames[sign]}', style: sansStyle(12, color: p.inkSoft)),
+                    Txt(lLord(planetTamilNames[index]), style: sansStyle(13.5, color: p.ink, weight: FontWeight.w700)),
+                    Txt(trArgs('in {rasi}', {'rasi': lRasi(sign)}), style: sansStyle(12, color: p.inkSoft)),
                     if (retro) Pill('Retro', tone: 'bad', dense: true, fontSize: 9.5),
                   ],
                 ),
                 if (next != null)
-                  Text(
-                    'next → ${rasiNames[next.$1]} · ${dateDMonY(next.$2)}',
+                  Txt(
+                    trArgs('next → {rasi} · {date}', {'rasi': lRasi(next.$1), 'date': dateDMonY(next.$2)}),
                     style: sansStyle(11.5, color: p.inkSoft),
                   ),
               ],
             ),
           ),
           const SizedBox(width: 4),
-          Text(rasiTamil[sign], style: tamilStyle(11, color: p.inkSoft)),
+          if (!L10n.isTa) Txt(rasiTamil[sign], style: tamilStyle(11, color: p.inkSoft)),
         ],
       ),
     );
@@ -1258,7 +1303,7 @@ class _AvLegend extends StatelessWidget {
       children: [
         Container(width: 8, height: 8, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
         const SizedBox(width: 4),
-        Text(label, style: sansStyle(10.5, color: p.inkSoft, weight: FontWeight.w500)),
+        Txt(label, style: sansStyle(10.5, color: p.inkSoft, weight: FontWeight.w500)),
       ],
     );
   }

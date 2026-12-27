@@ -2,13 +2,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/dinam_controller.dart';
 import '../core/festivals.dart';
-import '../core/formats.dart';
+import '../core/l10n.dart';
 import '../core/names.dart';
 import '../core/tithi.dart';
 import 'display.dart';
 import 'kit.dart';
 import 'palette.dart';
 import 'panchangam_sheet.dart';
+import 'txt.dart';
 
 class CalendarTab extends StatefulWidget {
   const CalendarTab({super.key, required this.controller});
@@ -58,8 +59,8 @@ class _CalendarTabState extends State<CalendarTab> {
 
     final smStartIdx = t.monthAt(t.sunriseFor(firstMs, c.lat, c.lon));
     final smEndIdx = t.monthAt(t.sunriseFor(lastMs, c.lat, c.lon));
-    final smStart = tamilMonths[smStartIdx];
-    final smEnd = tamilMonths[smEndIdx];
+    final smStart = L10n.isTa ? tamilMonthsTamil[smStartIdx] : tamilMonths[smStartIdx];
+    final smEnd = L10n.isTa ? tamilMonthsTamil[smEndIdx] : tamilMonths[smEndIdx];
     final solarLabel = smStart == smEnd ? smStart : '$smStart – $smEnd';
     final solarTamil = smStartIdx == smEndIdx
         ? tamilMonthsTamil[smStartIdx]
@@ -124,13 +125,13 @@ class _CalendarTabState extends State<CalendarTab> {
               Expanded(
                 child: Column(
                   children: [
-                    Text(
-                      '${gregMonths[month]} $year',
+                    Txt(
+                      '${lGregMonth(month)} $year',
                       style: displayStyle(32, color: p.ink, height: 1.0),
                     ),
                     const SizedBox(height: 2),
-                    Text(
-                      '$solarLabel · $solarTamil',
+                    Txt(
+                      L10n.isTa ? solarLabel : '$solarLabel · $solarTamil',
                       style: tamilStyle(12.5, color: p.inkSoft),
                     ),
                   ],
@@ -159,12 +160,12 @@ class _CalendarTabState extends State<CalendarTab> {
           ),
         Row(
           children: [
-            for (final wd in weekdayShortSunFirst)
+            for (var wd = 0; wd < 7; wd++)
               Expanded(
                 child: Center(
-                  child: Text(
-                    wd.substring(0, 1),
-                    style: labelStyle(11.5, color: wd == 'Sun' ? p.vermilion : p.inkSoft, strong: true),
+                  child: Txt(
+                    lWeekdayShortSun(wd).substring(0, 1),
+                    style: labelStyle(11.5, color: wd == 0 ? p.vermilion : p.inkSoft, strong: true),
                   ),
                 ),
               ),
@@ -204,27 +205,29 @@ class _CalendarTabState extends State<CalendarTab> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                '${weekdayEnglishSunFirst[selLocal.weekday % 7]}, ${selLocal.day} ${gregMonths[selLocal.month - 1]}',
+              Txt(
+                '${lWeekdayLongSun(selLocal.weekday % 7)}, ${selLocal.day} ${lGregMonth(selLocal.month - 1)}',
                 style: displayStyle(24, color: p.ink, height: 1.05),
               ),
               const SizedBox(height: 3),
-              Text(
-                '${tamilMonths[selMd.$1]} ${selMd.$2} · ${tamilMonthsTamil[selMd.$1]} ${selMd.$2}',
+              Txt(
+                L10n.isTa
+                    ? '${tamilMonthsTamil[selMd.$1]} ${selMd.$2}'
+                    : '${tamilMonths[selMd.$1]} ${selMd.$2} · ${tamilMonthsTamil[selMd.$1]} ${selMd.$2}',
                 style: tamilStyle(12.5, color: p.inkSoft),
               ),
               const SizedBox(height: 8),
               LedgerRow(
                 label: 'Tithi',
                 value: t.label(selTithi),
-                sub: '${t.scriptName(selTithi)} · at sunset',
+                sub: L10n.isTa ? tr('at sunset') : '${t.scriptName(selTithi)} · at sunset',
                 valueColor: p.ink,
                 dense: true,
               ),
               LedgerRow(
                 label: 'Nakshatra',
-                value: '${nakshatraNames[selNak]} · pada ${t.nakshatraPadaAt(selSunset)}',
-                sub: nakshatraScript(selNak),
+                value: '${lNak(selNak)} · ${lPada(t.nakshatraPadaAt(selSunset))}',
+                sub: L10n.isTa ? null : nakshatraScript(selNak),
                 dense: true,
               ),
               LedgerRow(
@@ -272,7 +275,7 @@ class _CalendarTabState extends State<CalendarTab> {
         // --------------------------------------------------------- highlights
         SectionHead(
           title: 'This month',
-          subtitle: highlights.isEmpty ? 'Quiet month — no festivals marked.' : '${highlights.length} observances and festivals',
+          subtitle: highlights.isEmpty ? 'Quiet month — no festivals marked.' : trArgs('{n} observances and festivals', {'n': '${highlights.length}'}),
           padding: const EdgeInsets.fromLTRB(4, 14, 4, 8),
         ),
         SurfaceCard(
@@ -280,7 +283,7 @@ class _CalendarTabState extends State<CalendarTab> {
           child: highlights.isEmpty
               ? Padding(
                   padding: const EdgeInsets.symmetric(vertical: 14),
-                  child: Text('A quiet month in the calendar.', style: sansStyle(13, color: p.inkSoft)),
+                  child: Txt('A quiet month in the calendar.', style: sansStyle(13, color: p.inkSoft)),
                 )
               : Column(
                   children: [
@@ -382,12 +385,12 @@ class _DayCell extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
+            Txt(
               '$day',
               style: displayStyle(18, color: selected ? p.onNight : p.ink, height: 1.0),
             ),
             const SizedBox(height: 2),
-            Text(
+            Txt(
               tithiCode,
               maxLines: 1,
               overflow: TextOverflow.clip,
@@ -437,8 +440,8 @@ class _HighlightRow extends StatelessWidget {
               width: 34,
               child: Column(
                 children: [
-                  Text('${d.day}', style: displayStyle(21, color: p.ink, height: 1.0)),
-                  Text(weekdayShort[d.weekday - 1], style: sansStyle(9.5, color: p.inkSoft, weight: FontWeight.w600)),
+                  Txt('${d.day}', style: displayStyle(21, color: p.ink, height: 1.0)),
+                  Txt(lWeekdayShort(d.weekday), style: sansStyle(9.5, color: p.inkSoft, weight: FontWeight.w600)),
                 ],
               ),
             ),
@@ -455,7 +458,7 @@ class _HighlightRow extends StatelessWidget {
             ),
             const SizedBox(width: 10),
             Expanded(
-              child: Text(
+              child: Txt(
                 mark.name,
                 style: sansStyle(14, color: p.ink, weight: mark.major ? FontWeight.w700 : FontWeight.w500),
               ),
@@ -481,7 +484,7 @@ class _LegendDot extends StatelessWidget {
       children: [
         Container(width: 7, height: 7, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
         const SizedBox(width: 5),
-        Text(label, style: sansStyle(11, color: p.inkSoft, weight: FontWeight.w500)),
+        Txt(label, style: sansStyle(11, color: p.inkSoft, weight: FontWeight.w500)),
       ],
     );
   }

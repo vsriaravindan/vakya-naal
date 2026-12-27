@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import 'palette.dart';
+import 'txt.dart';
 
 /// Surface card of the 2.0 design system: warm card, hairline border, soft
 /// 22 dp corners. No drop shadows — depth comes from the paper tones.
@@ -139,11 +140,11 @@ class SectionHead extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(title, style: displayStyle(24, color: p.ink, height: 1.05)),
+                Txt(title, style: displayStyle(24, color: p.ink, height: 1.05)),
                 if (subtitle != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 3),
-                    child: Text(subtitle!, style: sansStyle(12.5, color: p.inkSoft, height: 1.3)),
+                    child: Txt(subtitle!, style: sansStyle(12.5, color: p.inkSoft, height: 1.3)),
                   ),
               ],
             ),
@@ -200,7 +201,7 @@ class Pill extends StatelessWidget {
             const SizedBox(width: 4),
           ],
           Flexible(
-            child: Text(
+            child: Txt(
               text,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -251,7 +252,7 @@ class PrimaryButton extends StatelessWidget {
             if (icon != null) Icon(icon, size: 18, color: fg),
             if (icon != null) const SizedBox(width: 8),
             Flexible(
-              child: Text(
+              child: Txt(
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -299,7 +300,7 @@ class GhostButton extends StatelessWidget {
               const SizedBox(width: 6),
             ],
             Flexible(
-              child: Text(
+              child: Txt(
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -350,25 +351,25 @@ class LedgerRow extends StatelessWidget {
           ],
           SizedBox(
             width: 104,
-            child: Text(label, style: sansStyle(12.5, color: p.inkSoft, weight: FontWeight.w500)),
+            child: Txt(label, style: sansStyle(12.5, color: p.inkSoft, weight: FontWeight.w500)),
           ),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                Txt(
                   value,
                   style: sansStyle(dense ? 14 : 15, color: valueColor ?? p.ink, weight: FontWeight.w600, height: 1.25),
                 ),
                 if (sub != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 2),
-                    child: Text(sub!, style: sansStyle(11.5, color: p.inkSoft, height: 1.25)),
+                    child: Txt(sub!, style: sansStyle(11.5, color: p.inkSoft, height: 1.25)),
                   ),
                 if (tamil != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 1),
-                    child: Text(tamil!, style: tamilStyle(12.5, color: p.inkSoft)),
+                    child: Txt(tamil!, style: tamilStyle(12.5, color: p.inkSoft)),
                   ),
               ],
             ),
@@ -570,9 +571,9 @@ class BackHeader extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: displayStyle(26, color: p.ink, height: 1.02)),
+                Txt(title, style: displayStyle(26, color: p.ink, height: 1.02)),
                 if (subtitle != null)
-                  Text(subtitle!, style: sansStyle(12, color: p.inkSoft)),
+                  Txt(subtitle!, style: sansStyle(12, color: p.inkSoft)),
               ],
             ),
           ),
@@ -605,7 +606,7 @@ class InfoNote extends StatelessWidget {
           ),
           const SizedBox(width: 7),
           Expanded(
-            child: Text(text, style: sansStyle(12, color: p.inkSoft, height: 1.4)),
+            child: Txt(text, style: sansStyle(12, color: p.inkSoft, height: 1.4)),
           ),
         ],
       ),
@@ -636,7 +637,7 @@ class NoticeBlock extends StatelessWidget {
             Padding(padding: const EdgeInsets.only(top: 1), child: Icon(icon, size: 18, color: fg)),
             const SizedBox(width: 9),
           ],
-          Expanded(child: Text(text, style: sansStyle(13.5, color: p.ink, height: 1.45))),
+          Expanded(child: Txt(text, style: sansStyle(13.5, color: p.ink, height: 1.45))),
         ],
       ),
     );
@@ -663,11 +664,11 @@ class PageTitle extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: displayStyle(38, color: p.ink, height: 1.0)),
+                Txt(title, style: displayStyle(38, color: p.ink, height: 1.0)),
                 if (subtitle != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 2),
-                    child: Text(subtitle!, style: sansStyle(12.5, color: p.inkSoft, weight: FontWeight.w500)),
+                    child: Txt(subtitle!, style: sansStyle(12.5, color: p.inkSoft, weight: FontWeight.w500)),
                   ),
               ],
             ),

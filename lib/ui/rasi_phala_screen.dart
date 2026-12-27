@@ -3,10 +3,12 @@ import 'package:material_ui/material_ui.dart';
 import '../core/dinam_controller.dart';
 import '../core/formats.dart';
 import '../core/jyotisha.dart';
+import '../core/l10n.dart';
 import '../core/names.dart';
 import '../core/tithi.dart';
 import 'kit.dart';
 import 'palette.dart';
+import 'txt.dart';
 
 /// Gochara (transit reading) for all twelve rasis, computed live from the
 /// sidereal positions of the nine grahas for any day.
@@ -46,7 +48,14 @@ class _RasiPhalaScreenState extends State<RasiPhalaScreen> {
       children: [
         BackHeader(
           title: 'Gochara',
-          subtitle: '${_offset == 0 ? 'Today' : (_offset == -1 ? 'Yesterday' : (_offset == 1 ? 'Tomorrow' : dateDMonY(ms)))} · ${dateDMonY(ms)}',
+          subtitle: trArgs('{rel} · {date}', {
+            'rel': _offset == 0
+                ? tr('Today')
+                : (_offset == -1
+                    ? tr('Yesterday')
+                    : (_offset == 1 ? tr('Tomorrow') : dateDMonY(ms))),
+            'date': dateDMonY(ms),
+          }),
           onBack: c.closeOverlay,
           trailing: Row(
             children: [
@@ -69,10 +78,11 @@ class _RasiPhalaScreenState extends State<RasiPhalaScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Your rasi · Chandra in', style: sansStyle(11.5, color: p.nightSoft, weight: FontWeight.w600)),
+                          Txt('Your rasi · Chandra in', style: sansStyle(11.5, color: p.nightSoft, weight: FontWeight.w600)),
                           const SizedBox(height: 2),
-                          Text(rasiNames[natal], style: displayStyle(42, color: p.onNight, height: 1.0)),
-                          Text(rasiTamil[natal], style: tamilStyle(16, color: p.saffron, weight: FontWeight.w600)),
+                          Txt(lRasi(natal), style: displayStyle(42, color: p.onNight, height: 1.0)),
+                          if (!L10n.isTa)
+                            Txt(rasiTamil[natal], style: tamilStyle(16, color: p.saffron, weight: FontWeight.w600)),
                         ],
                       ),
                     ),
@@ -81,15 +91,15 @@ class _RasiPhalaScreenState extends State<RasiPhalaScreen> {
                       children: [
                         StarDots(featured.stars, size: 11, color: p.saffron, inactive: const Color(0xFF3A466F)),
                         const SizedBox(height: 6),
-                        Text('${featured.stars}/5', style: displayStyle(28, color: p.onNight, height: 1.0)),
+                        Txt('${featured.stars}/5', style: displayStyle(28, color: p.onNight, height: 1.0)),
                       ],
                     ),
                   ],
                 ),
                 const SizedBox(height: 12),
-                Text(featured.headline, style: displayStyle(26, color: p.onNight, height: 1.05)),
+                Txt(featured.headline, style: displayStyle(26, color: p.onNight, height: 1.05)),
                 const SizedBox(height: 5),
-                Text(featured.summary, style: sansStyle(13.5, color: p.onNight, height: 1.45)),
+                Txt(featured.summary, style: sansStyle(13.5, color: p.onNight, height: 1.45)),
                 const SizedBox(height: 12),
                 for (final f in featured.positives.take(2))
                   _NightFactor(phrase: f.phrase, good: true),
@@ -106,7 +116,7 @@ class _RasiPhalaScreenState extends State<RasiPhalaScreen> {
                 Icon(Icons.info_outline_rounded, size: 18, color: p.goldDeep),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Text(
+                  child: Txt(
                     'Add your birth details and the reading for your own Chandra rasi appears here first. Until then, every rasi is shown below.',
                     style: sansStyle(12.5, color: p.inkSoft, height: 1.4),
                   ),
@@ -134,9 +144,9 @@ class _RasiPhalaScreenState extends State<RasiPhalaScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('How this reading is built', style: displayStyle(21, color: p.ink, height: 1.05)),
+              Txt('How this reading is built', style: displayStyle(21, color: p.ink, height: 1.05)),
               const SizedBox(height: 4),
-              Text(
+              Txt(
                 'Each graha is favourable in specific houses counted from your rasi (classical gochara, as given in Narasimha Rao\'s Vedic Astrology: An Integrated Approach). Sani, Guru and the nodes weigh most; the fast Moon and Venus only nudge the score. Positions are Vakya nirayana longitudes from the Vakyakarana model.',
                 style: sansStyle(12.5, color: p.inkSoft, height: 1.45),
               ),
@@ -146,17 +156,17 @@ class _RasiPhalaScreenState extends State<RasiPhalaScreen> {
                   padding: const EdgeInsets.symmetric(vertical: 4),
                   child: Row(
                     children: [
-                      SizedBox(width: 76, child: Text(planetTamilNames[i], style: sansStyle(12.5, color: p.ink, weight: FontWeight.w700))),
+                      SizedBox(width: 76, child: Txt(lLord(planetTamilNames[i]), style: sansStyle(12.5, color: p.ink, weight: FontWeight.w700))),
                       Expanded(
-                        child: Text(
-                          'favourable in houses ${kGocharaGoodHouses[i]!.join(', ')}',
+                        child: Txt(
+                          trArgs('favourable in houses {houses}', {'houses': kGocharaGoodHouses[i]!.join(', ')}),
                           style: sansStyle(12, color: p.inkSoft),
                         ),
                       ),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                         decoration: BoxDecoration(color: p.paperDeep, borderRadius: BorderRadius.circular(10)),
-                        child: Text('weight ${kGocharaWeights[i].toStringAsFixed(1)}', style: sansStyle(10, color: p.inkSoft, weight: FontWeight.w600)),
+                        child: Txt(trArgs('weight {w}', {'w': kGocharaWeights[i].toStringAsFixed(1)}), style: sansStyle(10, color: p.inkSoft, weight: FontWeight.w600)),
                       ),
                     ],
                   ),
@@ -189,7 +199,7 @@ class _NightFactor extends StatelessWidget {
         children: [
           Icon(good ? Icons.check_circle_rounded : Icons.error_outline_rounded, size: 15, color: good ? goodColor : badColor),
           const SizedBox(width: 7),
-          Expanded(child: Text(phrase, style: sansStyle(12.5, color: const Color(0xFFF3EDE0), height: 1.35))),
+          Expanded(child: Txt(phrase, style: sansStyle(12.5, color: const Color(0xFFF3EDE0), height: 1.35))),
         ],
       ),
     );
@@ -265,16 +275,17 @@ class _RasiCard extends StatelessWidget {
                             child: FittedBox(
                               fit: BoxFit.scaleDown,
                               alignment: Alignment.centerLeft,
-                              child: Text(rasiNames[rasi], style: displayStyle(23, color: p.ink, height: 1.05)),
+                              child: Txt(lRasi(rasi), style: displayStyle(23, color: p.ink, height: 1.05)),
                             ),
                           ),
                           const SizedBox(width: 7),
-                          Flexible(
-                            child: Padding(
-                              padding: const EdgeInsets.only(bottom: 2),
-                              child: Text(rasiTamil[rasi], maxLines: 1, overflow: TextOverflow.ellipsis, style: tamilStyle(12.5, color: p.inkSoft)),
+                          if (!L10n.isTa)
+                            Flexible(
+                              child: Padding(
+                                padding: const EdgeInsets.only(bottom: 2),
+                                child: Txt(rasiTamil[rasi], maxLines: 1, overflow: TextOverflow.ellipsis, style: tamilStyle(12.5, color: p.inkSoft)),
+                              ),
                             ),
-                          ),
                         ],
                       ),
                       if (isNatal)
@@ -295,7 +306,7 @@ class _RasiCard extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: Text(
+                  child: Txt(
                     '${reading.headline} — ${reading.summary}',
                     maxLines: expanded ? 4 : 2,
                     overflow: TextOverflow.ellipsis,
@@ -326,7 +337,7 @@ class _RasiCard extends StatelessWidget {
                             style: sansStyle(12.5, color: p.ink, height: 1.35),
                             children: [
                               TextSpan(
-                                text: '${f.planetName} · ${rasiNames[f.sign]} · H${f.house}  ',
+                                text: '${f.planetName} · ${lRasi(f.sign)} · ${L10n.isTa ? '${f.house}-ம் வீடு' : 'H${f.house}'}  ',
                                 style: sansStyle(12, color: p.inkSoft, weight: FontWeight.w600),
                               ),
                               TextSpan(text: f.phrase),

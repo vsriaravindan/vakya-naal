@@ -6,6 +6,7 @@ import 'package:flutter/services.dart' show AssetBundle, rootBundle;
 
 import 'dinam_platform.dart';
 import 'jyotisha.dart';
+import 'l10n.dart';
 import 'models.dart';
 import 'prefs_store.dart';
 import 'tithi.dart';
@@ -106,6 +107,7 @@ class DinamController extends ChangeNotifier {
     } catch (_) {
       prefs = PrefsData();
     }
+    L10n.set(prefs.lang);
     await Tithi.instance.load(_bundle);
     try {
       final raw = await _bundle.loadString('assets/data/places.json');
@@ -144,6 +146,7 @@ class DinamController extends ChangeNotifier {
         'lat': prefs.lat,
         'lon': prefs.lon,
         'tithiBasis': prefs.tithiBasis,
+        'lang': prefs.lang,
         'natalMoon': prefs.natalMoon,
         'observances': prefs.observances.map((o) => o.toJson()).toList(),
       };
@@ -154,6 +157,14 @@ class DinamController extends ChangeNotifier {
     } catch (_) {}
     unawaited(platform.syncState(jsonEncode(nativeState())));
     if (notify) notifyListeners();
+  }
+
+  // -------------------------------------------------------------- language
+  Future<void> setLang(String code) async {
+    prefs.lang = code == 'ta' ? 'ta' : 'en';
+    L10n.set(prefs.lang);
+    _chart = null;
+    await _save();
   }
 
   // ---------------------------------------------------------------- theme
@@ -279,7 +290,9 @@ class DinamController extends ChangeNotifier {
 
   // ---------------------------------------------------------------- wipe
   Future<void> wipeAll() async {
-    prefs = PrefsData();
+    final lang = prefs.lang;
+    prefs = PrefsData()..lang = lang;
+    L10n.set(lang);
     tab = 0;
     overlay = '';
     focusRasi = null;

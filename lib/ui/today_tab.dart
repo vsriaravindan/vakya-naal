@@ -6,6 +6,7 @@ import '../core/dinam_controller.dart';
 import '../core/festivals.dart';
 import '../core/formats.dart';
 import '../core/jyotisha.dart';
+import '../core/l10n.dart';
 import '../core/names.dart';
 import '../core/panchangam.dart';
 import '../core/tithi.dart';
@@ -14,6 +15,7 @@ import 'display.dart';
 import 'kit.dart';
 import 'palette.dart';
 import 'panchangam_sheet.dart';
+import 'txt.dart';
 
 class TodayTab extends StatelessWidget {
   const TodayTab({super.key, required this.controller});
@@ -59,13 +61,13 @@ class TodayTab extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      name.isEmpty ? 'Vanakkam' : 'Vanakkam, $name',
+                    Txt(
+                      name.isEmpty ? tr('Vanakkam') : trArgs('Vanakkam, {name}', {'name': lDefault(name)}),
                       style: displayStyle(31, color: p.ink, height: 1.0),
                     ),
                     const SizedBox(height: 4),
-                    Text(
-                      '${weekdayEnglishSunFirst[weekday]}, ${local.day} ${gregMonths[local.month - 1]} ${local.year}',
+                    Txt(
+                      '${lWeekdayLongSun(weekday)}, ${local.day} ${lGregMonth(local.month - 1)} ${local.year}',
                       style: sansStyle(12.5, color: p.inkSoft, weight: FontWeight.w500),
                     ),
                   ],
@@ -93,7 +95,7 @@ class TodayTab extends StatelessWidget {
                         color: p.goldDeep,
                       ),
                       const SizedBox(width: 5),
-                      Text(themeLabel, style: labelStyle(11, color: p.inkSoft, strong: true)),
+                      Txt(themeLabel, style: labelStyle(11, color: p.inkSoft, strong: true)),
                     ],
                   ),
                 ),
@@ -114,12 +116,12 @@ class TodayTab extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        Txt(
                           '${weekdayTamil[weekday]} · ${tamilMonthsTamil[md.$1]} ${md.$2}',
                           style: tamilStyle(13, color: p.nightSoft),
                         ),
                         const SizedBox(height: 2),
-                        Text(
+                        Txt(
                           '${pakshaName(n)} · ${pakshaEnglish(n)}',
                           style: sansStyle(12.5, color: p.nightSoft, weight: FontWeight.w500),
                         ),
@@ -142,8 +144,8 @@ class TodayTab extends StatelessWidget {
                         children: [
                           Icon(Icons.schedule_rounded, size: 14, color: p.onNight),
                           const SizedBox(width: 5),
-                          Text(
-                            'At ${basisIsSunset ? 'sunset' : 'sunrise'}',
+                          Txt(
+                            basisIsSunset ? tr('At sunset') : tr('At sunrise'),
                             style: sansStyle(12, color: p.onNight, weight: FontWeight.w600),
                           ),
                           const SizedBox(width: 2),
@@ -165,15 +167,17 @@ class TodayTab extends StatelessWidget {
                         FittedBox(
                           fit: BoxFit.scaleDown,
                           alignment: Alignment.centerLeft,
-                          child: Text(
+                          child: Txt(
                             t.bareName(n),
                             maxLines: 1,
                             style: displayStyle(56, color: p.onNight, height: 0.98),
                           ),
                         ),
                         const SizedBox(height: 4),
-                        Text(
-                          t.scriptName(n),
+                        Txt(
+                          L10n.isTa
+                              ? trArgs('{nak} நட்சத்திரம்', {'nak': lNak(nak)})
+                              : t.scriptName(n),
                           style: tamilStyle(22, color: p.saffron, weight: FontWeight.w700),
                         ),
                       ],
@@ -183,8 +187,10 @@ class TodayTab extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 12),
-              Text(
-                '${tamilMonths[md.$1]} ${md.$2}  ·  ${nakshatraNames[nak]}  ·  ${nakshatraScript(nak)}',
+              Txt(
+                L10n.isTa
+                    ? '${lTamilMonth(md.$1)} ${md.$2}  ·  ${lNak(nak)}'
+                    : '${tamilMonths[md.$1]} ${md.$2}  ·  ${nakshatraNames[nak]}  ·  ${nakshatraScript(nak)}',
                 style: sansStyle(13.5, color: p.onNight, weight: FontWeight.w500),
               ),
               const SizedBox(height: 12),
@@ -201,13 +207,13 @@ class TodayTab extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: Text(
-                      'Since ${hm(th[1])}',
+                    child: Txt(
+                      trArgs('Since {t}', {'t': hm(th[1])}),
                       style: sansStyle(11.5, color: p.nightSoft),
                     ),
                   ),
-                  Text(
-                    'Next tithi ${hm(th[2])}',
+                  Txt(
+                    trArgs('Next tithi {t}', {'t': hm(th[2])}),
                     style: sansStyle(11.5, color: p.nightSoft),
                   ),
                 ],
@@ -230,7 +236,7 @@ class TodayTab extends StatelessWidget {
                           children: [
                             Icon(festivalIcon(m.id), size: 13, color: p.saffron),
                             const SizedBox(width: 5),
-                            Text(m.name, style: sansStyle(11.5, color: p.onNight, weight: FontWeight.w600)),
+                            Txt(m.name, style: sansStyle(11.5, color: p.onNight, weight: FontWeight.w600)),
                           ],
                         ),
                       ),
@@ -251,7 +257,7 @@ class TodayTab extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Flexible(
-                          child: Text('Full panchangam', maxLines: 1, overflow: TextOverflow.ellipsis, style: sansStyle(12.5, color: p.night, weight: FontWeight.w700)),
+                          child: Txt('Full panchangam', maxLines: 1, overflow: TextOverflow.ellipsis, style: sansStyle(12.5, color: p.night, weight: FontWeight.w700)),
                         ),
                         const SizedBox(width: 4),
                         Icon(Icons.arrow_forward_rounded, size: 15, color: p.night),
@@ -295,11 +301,11 @@ class TodayTab extends StatelessWidget {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        weekdayShortSunFirst[wd],
+                      Txt(
+                        lWeekdayShortSun(wd),
                         style: labelStyle(10.5, color: isToday ? p.nightSoft : p.inkSoft, strong: true),
                       ),
-                      Text(
+                      Txt(
                         '${d.day}',
                         style: displayStyle(23, color: isToday ? p.onNight : p.ink, height: 1.0),
                       ),
@@ -310,8 +316,10 @@ class TodayTab extends StatelessWidget {
                         glow: false,
                         shadow: isToday ? const Color(0xFF33223F) : p.paperDeep,
                       ),
-                      Text(
-                        '${pakshaLetter(tn)}${(tn - 1) % 15 + 1}',
+                      Txt(
+                        L10n.isTa
+                            ? '${tn <= 15 ? 'சு' : 'கி'}${(tn - 1) % 15 + 1}'
+                            : '${pakshaLetter(tn)}${(tn - 1) % 15 + 1}',
                         style: sansStyle(10, color: isToday ? p.onNight : p.inkSoft, weight: FontWeight.w600),
                       ),
                     ],
@@ -332,7 +340,7 @@ class TodayTab extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: Text('Panchangam', style: displayStyle(23, color: p.ink, height: 1.05)),
+                    child: Txt('Panchangam', style: displayStyle(23, color: p.ink, height: 1.05)),
                   ),
                   GestureDetector(
                     key: const ValueKey('change_location'),
@@ -352,7 +360,7 @@ class TodayTab extends StatelessWidget {
                           const SizedBox(width: 4),
                           ConstrainedBox(
                             constraints: const BoxConstraints(maxWidth: 118),
-                            child: Text(
+                            child: Txt(
                               c.prefs.locName,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -368,9 +376,17 @@ class TodayTab extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 6),
-              LedgerRow(label: 'Tithi', value: t.label(n), sub: '${t.scriptName(n)} · ${pakshaEnglish(n)}'),
-              LedgerRow(label: 'Nakshatra', value: nakshatraNames[nak], sub: '${nakshatraScript(nak)} · pada ${t.nakshatraPadaAt(basisMs)}'),
-              LedgerRow(label: 'Yoga', value: yogaNames[yoga]),
+              LedgerRow(
+                label: 'Tithi',
+                value: t.label(n),
+                sub: L10n.isTa ? '${pakshaName(n)} · ${pakshaEnglish(n)}' : '${t.scriptName(n)} · ${pakshaEnglish(n)}',
+              ),
+              LedgerRow(
+                label: 'Nakshatra',
+                value: lNak(nak),
+                sub: L10n.isTa ? lPada(t.nakshatraPadaAt(basisMs)) : '${nakshatraScript(nak)} · pada ${t.nakshatraPadaAt(basisMs)}',
+              ),
+              LedgerRow(label: 'Yoga', value: lYoga(yoga)),
               LedgerRow(label: 'Karana', value: karanaNameOf(karana)),
               LedgerRow(label: 'Sunrise', value: hm(sunrise), icon: Icons.wb_twilight_rounded),
               LedgerRow(label: 'Sunset', value: hm(sunset), icon: Icons.nights_stay_rounded),
@@ -454,9 +470,9 @@ class _KalamStrip extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(name, style: sansStyle(10.5, color: p.inkSoft, weight: FontWeight.w600)),
+                Txt(name, style: sansStyle(10.5, color: p.inkSoft, weight: FontWeight.w600)),
                 const SizedBox(height: 2),
-                Text('${hmShort(s.start)} – ${hmShort(s.end)}', style: sansStyle(11.5, color: p.ink, weight: FontWeight.w700)),
+                Txt('${hmShort(s.start)} – ${hmShort(s.end)}', style: sansStyle(11.5, color: p.ink, weight: FontWeight.w700)),
               ],
             ),
           ),
@@ -504,8 +520,8 @@ class _ForYou extends StatelessWidget {
         children: [
           Row(
             children: [
-              Expanded(child: Text('For you today', style: displayStyle(23, color: p.ink, height: 1.05))),
-              Pill('Chandra in ${rasiNames[natal]}', tone: 'teal', dense: true, fontSize: 11),
+              Expanded(child: Txt('For you today', style: displayStyle(23, color: p.ink, height: 1.05))),
+              Pill(trArgs('Chandra in {rasi}', {'rasi': lRasi(natal)}), tone: 'teal', dense: true, fontSize: 11),
             ],
           ),
           const SizedBox(height: 10),
@@ -513,11 +529,16 @@ class _ForYou extends StatelessWidget {
             children: [
               StarDots(reading.stars, size: 9, color: p.gold),
               const SizedBox(width: 8),
-              Text('${reading.stars}/5 · ${reading.headline}', style: sansStyle(12.5, color: p.inkSoft, weight: FontWeight.w600)),
+              Expanded(
+                child: Txt(
+                  '${reading.stars}/5 · ${reading.headline}',
+                  style: sansStyle(12.5, color: p.inkSoft, weight: FontWeight.w600),
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 6),
-          Text(reading.summary, style: sansStyle(14, color: p.ink, height: 1.45)),
+          Txt(reading.summary, style: sansStyle(14, color: p.ink, height: 1.45)),
           const SizedBox(height: 10),
           for (final f in reading.positives.take(2))
             Padding(
@@ -527,7 +548,7 @@ class _ForYou extends StatelessWidget {
                 children: [
                   Icon(Icons.check_circle_rounded, size: 16, color: p.good),
                   const SizedBox(width: 7),
-                  Expanded(child: Text(f.phrase, style: sansStyle(12.5, color: p.ink, height: 1.35))),
+                  Expanded(child: Txt(f.phrase, style: sansStyle(12.5, color: p.ink, height: 1.35))),
                 ],
               ),
             ),
@@ -539,7 +560,7 @@ class _ForYou extends StatelessWidget {
                 children: [
                   Icon(Icons.error_outline_rounded, size: 16, color: p.bad),
                   const SizedBox(width: 7),
-                  Expanded(child: Text(f.phrase, style: sansStyle(12.5, color: p.ink, height: 1.35))),
+                  Expanded(child: Txt(f.phrase, style: sansStyle(12.5, color: p.ink, height: 1.35))),
                 ],
               ),
             ),
@@ -551,23 +572,26 @@ class _ForYou extends StatelessWidget {
               children: [
                 LedgerRow(
                   label: 'Tara bala',
-                  value: tara,
+                  value: lTara(tara),
                   dense: true,
                   valueColor: steady ? p.good : p.bad,
                   sub: steady ? 'Steady — good for beginnings' : 'Careful — postpone what can wait',
                 ),
                 LedgerRow(
                   label: 'Moon now',
-                  value: '${rasiNames[month]} · ${ordinal((((month - natal) + 12) % 12) + 1)} from Chandra',
+                  value: trArgs('{rasi} · {ord} from Chandra', {
+                    'rasi': lRasi(month),
+                    'ord': ordinal((((month - natal) + 12) % 12) + 1),
+                  }),
                   dense: true,
-                  sub: todayNak == natalNak ? 'Today is your janma star day' : 'Tara counted from ${nakshatraNames[natalNak]}',
+                  sub: todayNak == natalNak ? 'Today is your janma star day' : trArgs('Tara counted from {nak}', {'nak': lNak(natalNak)}),
                 ),
                 if (d != null)
                   LedgerRow(
                     label: 'Dasha',
-                    value: '${d.maha} · ${d.antar}',
+                    value: '${lLord(d.maha)} · ${lLord(d.antar)}',
                     dense: true,
-                    sub: 'Until ${dateDMonY(d.antarEnd)} · ${dashaGloss(d.maha)}',
+                    sub: trArgs('Until {date} · {gloss}', {'date': dateDMonY(d.antarEnd), 'gloss': dashaGloss(d.maha)}),
                   ),
                 if (windows.isNotEmpty)
                   LedgerRow(
@@ -576,8 +600,8 @@ class _ForYou extends StatelessWidget {
                       final w = windows.first;
                       final live = nowMs >= w.$1 && nowMs <= w.$2;
                       return live
-                          ? 'Now, until ${_stamp(w.$2)}'
-                          : 'Next ${_stamp(w.$1)} → ${_stamp(w.$2)}';
+                          ? trArgs('Now, until {t}', {'t': _stamp(w.$2)})
+                          : trArgs('Next {a} → {b}', {'a': _stamp(w.$1), 'b': _stamp(w.$2)});
                     }(),
                     dense: true,
                     valueColor: p.vermilion,
@@ -618,7 +642,7 @@ class _ForYou extends StatelessWidget {
 
 String _stamp(int ms) {
   final c = Tithi.local(ms);
-  return '${c.day} ${gregMonthsShort[c.month - 1]}, ${two(c.hour)}:${two(c.minute)}';
+  return '${c.day} ${lGregMonthShort(c.month - 1)}, ${two(c.hour)}:${two(c.minute)}';
 }
 
 class _AddBirthCard extends StatelessWidget {
@@ -646,9 +670,9 @@ class _AddBirthCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Make it yours', style: displayStyle(22, color: p.ink, height: 1.05)),
+                    Txt('Make it yours', style: displayStyle(22, color: p.ink, height: 1.05)),
                     const SizedBox(height: 2),
-                    Text('Add birth details for your jathagam, dasha and daily gochara.', style: sansStyle(12.5, color: p.inkSoft, height: 1.35)),
+                    Txt('Add birth details for your jathagam, dasha and daily gochara.', style: sansStyle(12.5, color: p.inkSoft, height: 1.35)),
                   ],
                 ),
               ),
@@ -698,8 +722,8 @@ class _QuickTile extends StatelessWidget {
               child: Icon(icon, size: 18, color: p.strongFor(tone)),
             ),
             const SizedBox(height: 10),
-            Text(title, style: sansStyle(13.5, color: p.ink, weight: FontWeight.w700)),
-            Text(subtitle, style: sansStyle(11, color: p.inkSoft)),
+            Txt(title, style: sansStyle(13.5, color: p.ink, weight: FontWeight.w700)),
+            Txt(subtitle, style: sansStyle(11, color: p.inkSoft)),
           ],
         ),
       ),
@@ -738,11 +762,12 @@ class _NextObservance extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Next observance', style: sansStyle(11.5, color: p.inkSoft, weight: FontWeight.w600)),
+                Txt('Next observance', style: sansStyle(11.5, color: p.inkSoft, weight: FontWeight.w600)),
                 const SizedBox(height: 1),
-                Text('$name · ${days == 0 ? 'today' : (days == 1 ? 'tomorrow' : 'in $days days')}',
+                Txt(
+                    '${tr(name)} · ${days == 0 ? tr('today') : (days == 1 ? tr('tomorrow') : trArgs('in {n} days', {'n': '$days'}))}',
                     style: sansStyle(14.5, color: p.ink, weight: FontWeight.w700)),
-                Text(dateDMonY(dayMs), style: sansStyle(11.5, color: p.inkSoft)),
+                Txt(dateDMonY(dayMs), style: sansStyle(11.5, color: p.inkSoft)),
               ],
             ),
           ),

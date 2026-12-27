@@ -4,6 +4,7 @@ import 'package:flutter/services.dart' show AssetBundle;
 
 import 'ephemeris.dart';
 import 'names.dart';
+import 'l10n.dart';
 import 'vakya.dart';
 
 /// Offset of IST from UTC in milliseconds.
@@ -238,10 +239,9 @@ class Tithi {
 
   // ---------------------------------------------------------------- labels
 
-  String bareName(int n) => tithiName(n);
+  String bareName(int n) => lBareTithi(n);
 
-  String label(int n) =>
-      (n <= 15 ? 'Sukla (valarpirai) ' : 'Krsna (theipirai) ') + bareName(n);
+  String label(int n) => lTithiLabel(n);
 
   String scriptName(int n) => tithiScript(n);
 

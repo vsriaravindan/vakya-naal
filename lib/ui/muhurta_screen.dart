@@ -2,12 +2,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/dinam_controller.dart';
 import '../core/formats.dart';
-import '../core/names.dart';
+import '../core/l10n.dart';
 import '../core/panchangam.dart';
 import '../core/tithi.dart';
 import 'display.dart';
 import 'kit.dart';
 import 'palette.dart';
+import 'txt.dart';
 
 /// Muhurta: auspicious windows for a day, computed from sunrise/sunset,
 /// Gowri panchangam and the kalam windows.
@@ -48,7 +49,14 @@ class _MuhurtaScreenState extends State<MuhurtaScreen> {
       children: [
         BackHeader(
           title: 'Muhurta',
-          subtitle: '${_offset == 0 ? 'Today' : (_offset == -1 ? 'Yesterday' : (_offset == 1 ? 'Tomorrow' : dateDMonY(ms)))} · ${dateDMonY(ms)}',
+          subtitle: trArgs('{rel} · {date}', {
+            'rel': _offset == 0
+                ? tr('Today')
+                : (_offset == -1
+                    ? tr('Yesterday')
+                    : (_offset == 1 ? tr('Tomorrow') : dateDMonY(ms))),
+            'date': dateDMonY(ms),
+          }),
           onBack: c.closeOverlay,
           trailing: Row(
             children: [
@@ -63,15 +71,18 @@ class _MuhurtaScreenState extends State<MuhurtaScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Auspicious windows', style: displayStyle(30, color: p.onNight, height: 1.02)),
+              Txt('Auspicious windows', style: displayStyle(30, color: p.onNight, height: 1.02)),
               const SizedBox(height: 3),
-              Text(
-                'Between sunrise ${hm(sunrise)} and sunset ${hm(sunset)}. Good Gowri periods, Abhijit and Brahma muhurta, with Rahu kalam, Yamagandam and Kuligai cut out.',
+              Txt(
+                trArgs(
+                  'Between sunrise {rise} and sunset {set}. Good Gowri periods, Abhijit and Brahma muhurta, with Rahu kalam, Yamagandam and Kuligai cut out.',
+                  {'rise': hm(sunrise), 'set': hm(sunset)},
+                ),
                 style: sansStyle(12.5, color: p.nightSoft, height: 1.4),
               ),
               const SizedBox(height: 12),
               if (good.isEmpty)
-                Text('No clean window of five minutes or more today.', style: sansStyle(13, color: p.onNight))
+                Txt('No clean window of five minutes or more today.', style: sansStyle(13, color: p.onNight))
               else
                 for (final s in good)
                   Container(
@@ -97,10 +108,14 @@ class _MuhurtaScreenState extends State<MuhurtaScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(s.name, style: sansStyle(14.5, color: p.onNight, weight: FontWeight.w700)),
+                              Txt(lSpanName(s.name), style: sansStyle(14.5, color: p.onNight, weight: FontWeight.w700)),
                               const SizedBox(height: 1),
-                              Text(
-                                '${hm(s.start)} – ${hm(s.end)} · ${((s.end - s.start) / 60000).round()} min',
+                              Txt(
+                                trArgs('{a} – {b} · {min} min', {
+                                  'a': hm(s.start),
+                                  'b': hm(s.end),
+                                  'min': '${((s.end - s.start) / 60000).round()}',
+                                }),
                                 style: sansStyle(12, color: p.nightSoft),
                               ),
                             ],
@@ -111,8 +126,11 @@ class _MuhurtaScreenState extends State<MuhurtaScreen> {
                     ),
                   ),
               const SizedBox(height: 4),
-              Text(
-                'Tithi ${t.bareName(tithi)} · ${nakshatraNames[nak]} nakshatra',
+              Txt(
+                trArgs('Tithi {tithi} · {nak} nakshatra', {
+                  'tithi': t.bareName(tithi),
+                  'nak': lNak(nak),
+                }),
                 style: sansStyle(12, color: p.nightSoft),
               ),
             ],
@@ -147,13 +165,13 @@ class _MuhurtaScreenState extends State<MuhurtaScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Day · ${hm(sunrise)} – ${hm(sunset)}', style: labelStyle(12, color: p.inkSoft, strong: true)),
+              Txt(trArgs('Day · {rise} – {set}', {'rise': hm(sunrise), 'set': hm(sunset)}), style: labelStyle(12, color: p.inkSoft, strong: true)),
               const SizedBox(height: 4),
               _GowriList(spans: gowri.sublist(0, 8), p: p),
               const SizedBox(height: 10),
               Divider(height: 1, thickness: 1, color: p.line),
               const SizedBox(height: 10),
-              Text('Night · ${hm(sunset)} – ${hm(nextSunrise)}', style: labelStyle(12, color: p.inkSoft, strong: true)),
+              Txt(trArgs('Night · {set} – {rise}', {'set': hm(sunset), 'rise': hm(nextSunrise)}), style: labelStyle(12, color: p.inkSoft, strong: true)),
               const SizedBox(height: 4),
               _GowriList(spans: gowri.sublist(8, 16), p: p),
             ],
@@ -215,12 +233,12 @@ class _GowriList extends StatelessWidget {
                 const SizedBox(width: 9),
                 SizedBox(
                   width: 86,
-                  child: Text(
-                    s.name,
+                  child: Txt(
+                    lGowri(s.name),
                     style: sansStyle(13, color: p.ink, weight: pn.isAuspicious(s.name) ? FontWeight.w700 : FontWeight.w400),
                   ),
                 ),
-                Expanded(child: Text('${hmShort(s.start)} – ${hmShort(s.end)}', style: sansStyle(12.5, color: p.inkSoft))),
+                Expanded(child: Txt('${hmShort(s.start)} – ${hmShort(s.end)}', style: sansStyle(12.5, color: p.inkSoft))),
               ],
             ),
           ),

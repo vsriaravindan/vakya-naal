@@ -1,7 +1,7 @@
 import 'dasha.dart';
 import 'formats.dart';
 import 'jyotisha.dart';
-import 'names.dart';
+import 'l10n.dart';
 import 'models.dart';
 import 'tithi.dart';
 
@@ -14,7 +14,7 @@ class Guidance {
 
 String _dMonCommaHm(int ms) {
   final c = ist(ms);
-  return '${c.day} ${gregMonthsShort[c.month - 1]}, ${two(c.hour)}:${two(c.minute)}';
+  return '${c.day} ${lGregMonthShort(c.month - 1)}, ${two(c.hour)}:${two(c.minute)}';
 }
 
 Guidance guidanceNarrative({
@@ -33,11 +33,20 @@ Guidance guidanceNarrative({
 
   final d = birthMs > 0 ? Dasha.instance.current(birthMs, natalNak, nowMs) : null;
   if (d != null) {
-    period.add('You are in ${d.maha} mahadasha with ${d.antar} antardasha underneath it, until ${dateDMonY(d.antarEnd)}. ${dashaGloss(d.maha)}');
+    period.add(trArgs('You are in {maha} mahadasha with {antar} antardasha underneath it, until {date}. {gloss}', {
+      'maha': lLord(d.maha),
+      'antar': lLord(d.antar),
+      'date': dateDMonY(d.antarEnd),
+      'gloss': dashaGloss(d.maha),
+    }));
   }
   if (birthMs > 0 && natal >= 0) {
     final reading = GocharaReading.forRasi(natal, nowMs);
-    today.add('Gochara is ${reading.headline.toLowerCase()} for your rasi today (${reading.stars}/5). ${reading.summary}');
+    today.add(trArgs('Gochara is {headline} for your rasi today ({stars}/5). {summary}', {
+      'headline': L10n.isTa ? reading.headline : reading.headline.toLowerCase(),
+      'stars': '${reading.stars}',
+      'summary': reading.summary,
+    }));
   }
 
   for (final p in const [('saturn', 'Sani'), ('jupiter', 'Guru')]) {
@@ -46,16 +55,27 @@ Guidance guidanceNarrative({
     final nt = t.nextTransit(p.$1, nowMs);
     if (nt != null && house >= 1 && house < 13) {
       final retro = t.retrogradeNow(p.$1, nowMs)
-          ? ', and it is retrograde - that is a reopening, not a beginning'
+          ? tr(', and it is retrograde - that is a reopening, not a beginning')
           : '';
-      transits.add('${p.$2} is in ${Tithi.signs[sign]}, the ${ordinal(house)} from your Chandra, until ${dateDMonY(nt.$2)}, the house of ${houseGloss[house - 1]}$retro.');
+      transits.add(trArgs('{planet} is in {rasi}, the {house} from your Chandra, until {date}, the house of {gloss}{retro}.', {
+        'planet': lLord(p.$2),
+        'rasi': lRasi(sign),
+        'house': ordinal(house),
+        'date': dateDMonY(nt.$2),
+        'gloss': tr(houseGloss[house - 1]),
+        'retro': retro,
+      }));
     }
   }
 
   if (birthMs > 0 && natal >= 0) {
     final ss = sadeSatiAt(nowMs, natal);
     if (ss.active) {
-      transits.add('${ss.label}: Sani is in ${rasiNames[ss.saturnSign]}, the ${ordinal(ss.house)} from your Chandra.');
+      transits.add(trArgs('{label}: Sani is in {rasi}, the {house} from your Chandra.', {
+        'label': ss.label,
+        'rasi': lRasi(ss.saturnSign),
+        'house': ordinal(ss.house),
+      }));
     }
   }
 
@@ -63,7 +83,11 @@ Guidance guidanceNarrative({
   if (rahu != null) {
     final daysAway = (rahu.$2 - nowMs) ~/ 86400000;
     if (daysAway >= 0 && daysAway < 151) {
-      transits.add('Rahu changes sign on ${dateDMonY(rahu.$2)}, moving into ${Tithi.signs[rahu.$1]} - $daysAway days away.');
+      transits.add(trArgs('Rahu changes sign on {date}, moving into {rasi} - {days} days away.', {
+        'date': dateDMonY(rahu.$2),
+        'rasi': lRasi(rahu.$1),
+        'days': '$daysAway',
+      }));
     }
   }
 
@@ -73,15 +97,24 @@ Guidance guidanceNarrative({
   const taraNames = ['Janma', 'Sampat', 'Vipat', 'Kshema', 'Pratyari', 'Sadhaka', 'Vadha', 'Mitra', 'Atimitra'];
   final tara = taraNames[(taraNum - 1) % 9];
   final steady = const {'Sampat', 'Kshema', 'Sadhaka', 'Mitra', 'Atimitra'}.contains(tara);
-  today.add('The Moon is in ${Tithi.signs[moon]}, the ${ordinal((((moon - natal) + 12) % 12) + 1)} from your Chandra, and tara bala is $tara - ${steady ? 'a steady day for anything that needs a beginning.' : 'one of the three to keep quiet; postpone what can wait.'}');
+  today.add(trArgs('The Moon is in {rasi}, the {house} from your Chandra, and tara bala is {tara} - {mood}', {
+    'rasi': lRasi(moon),
+    'house': ordinal((((moon - natal) + 12) % 12) + 1),
+    'tara': lTara(tara),
+    'mood': tr(steady ? 'a steady day for anything that needs a beginning.' : 'one of the three to keep quiet; postpone what can wait.'),
+  }));
   final eighth = (natal + 7) % 12;
   final windows = t.transitWindows(eighth, nowMs, 1);
   if (todayNak == natalNak) {
-    today.add('It is your janma star day - ${Tithi.nakshatras[natalNak]}.');
+    today.add(trArgs('It is your janma star day - {nak}.', {'nak': lNak(natalNak)}));
   } else if (windows.isNotEmpty) {
     final w = windows.first;
     final live = nowMs <= w.$2 && w.$1 <= nowMs;
-    today.add('${live ? 'You are inside the Chandra Ashtamam now' : 'The next Chandra Ashtamam runs'} ${_dMonCommaHm(w.$1)} to ${_dMonCommaHm(w.$2)} - the Moon through your 8th, worth keeping quiet.');
+    today.add(trArgs('{live} {from} to {to} - the Moon through your 8th, worth keeping quiet.', {
+      'live': tr(live ? 'You are inside the Chandra Ashtamam now' : 'The next Chandra Ashtamam runs'),
+      'from': _dMonCommaHm(w.$1),
+      'to': _dMonCommaHm(w.$2),
+    }));
   }
   return Guidance(today, period, transits);
 }
@@ -177,21 +210,23 @@ class _ShraddhaDay {
 
   final matches = days.where((d) => d.tithiSunrise == dn).toList();
   if (matches.length == 1) {
-    return (matches[0].sunrise, 'The tithi prevails at sunrise on exactly one day.');
+    return (matches[0].sunrise, tr('The tithi prevails at sunrise on exactly one day.'));
   }
   if (matches.length > 1) {
     final ap = matches.where((d) => d.tithiAparahna == dn).toList();
     final pick = ap.isNotEmpty ? ap[0] : matches[0];
     return (
       pick.sunrise,
-      'The tithi spans two sunrises (vriddhi); ${ap.isNotEmpty ? 'it prevails at aparahna on the first, so that day is taken.' : 'it does not prevail at aparahna on either, so the first is taken.'}',
+      tr(ap.isNotEmpty
+          ? 'The tithi spans two sunrises (vriddhi); it prevails at aparahna on the first, so that day is taken.'
+          : 'The tithi spans two sunrises (vriddhi); it does not prevail at aparahna on either, so the first is taken.'),
     );
   }
   final ap = days.where((d) => d.tithiAparahna == dn).toList();
   if (ap.isNotEmpty) {
     return (
       ap[0].sunrise,
-      'Kshaya: the tithi does not survive sunrise, but prevails at aparahna, so that day is taken.',
+      tr('Kshaya: the tithi does not survive sunrise, but prevails at aparahna, so that day is taken.'),
     );
   }
   var idx = -1;
@@ -205,7 +240,7 @@ class _ShraddhaDay {
   final pick = idx > 0 ? days[idx - 1] : days[0];
   return (
     pick.sunrise,
-    "Kshaya tithi: it is lost this month. The classical fallback takes the day before the following tithi - check against your family's practice.",
+    tr("Kshaya tithi: it is lost this month. The classical fallback takes the day before the following tithi - check against your family's practice."),
   );
 }
 
@@ -225,8 +260,13 @@ String shraddhaText(int deathMs, int year, double lat, double lon) {
   final t = Tithi.instance;
   final dn = t.at(deathMs)[0];
   final d = shraddhaDate(deathMs, year, lat, lon);
-  if (d == null) return 'Month not found for $year.';
-  return '${Tithi.months[t.monthAt(deathMs)]}  -  ${t.label(dn)}\n\nShraddha: ${dateEeeeDMMMMY(d.$1)}\n\n${d.$2}';
+  if (d == null) return trArgs('Month not found for {year}.', {'year': '$year'});
+  return trArgs('{month}  -  {tithi}\n\nShraddha: {date}\n\n{why}', {
+    'month': lTamilMonth(t.monthAt(deathMs)),
+    'tithi': t.label(dn),
+    'date': dateEeeeDMMMMY(d.$1),
+    'why': d.$2,
+  });
 }
 
 /// Next enabled observance (by sunset tithi) within the next 46 days.

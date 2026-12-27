@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
+import '../core/l10n.dart';
 import 'palette.dart';
 
 // ---------------------------------------------------------------- Icon paths
@@ -472,7 +473,7 @@ class _RingPainter extends CustomPainter {
     final smallSize = math.min(w, h) * 0.14;
     final small = TextPainter(
       text: TextSpan(
-        text: 'DAYS',
+        text: L10n.isTa ? 'நாட்கள்' : 'DAYS',
         style: TextStyle(
           fontFamily: 'monospace',
           fontSize: smallSize,
@@ -643,7 +644,7 @@ class _SealButtonState extends State<SealButton> with SingleTickerProviderStateM
               ),
             ),
             child: Text(
-              widget.label,
+              tr(widget.label),
               style: mediumStyle(widget.fontSize, color: p.paper),
             ),
           ),

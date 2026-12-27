@@ -5,11 +5,13 @@ import 'package:material_ui/material_ui.dart';
 import '../core/astro.dart';
 import '../core/dinam_controller.dart';
 import '../core/formats.dart';
+import '../core/l10n.dart';
 import '../core/models.dart';
 import '../core/tithi.dart';
 import 'glyphs.dart';
 import 'palette.dart';
 import 'widgets.dart';
+import 'txt.dart';
 
 class ShraddhamTab extends StatelessWidget {
   const ShraddhamTab({super.key, required this.controller});
@@ -98,7 +100,7 @@ class _RecordRowState extends State<_RecordRow> with SingleTickerProviderStateMi
     final ti = t.at(r.ms);
     final next = nextOccurrence(r.ms, c.nowMs, c.now.year, c.lat, c.lon);
     final dateText = '${fmtDateIso(r.date)}  ${fmtTime12(r.time)} - ${r.place}';
-    final tithiText = '${Tithi.months[t.monthAt(r.ms)]} - ${t.label(ti[0])}';
+    final tithiText = '${lTamilMonth(t.monthAt(r.ms))} - ${t.label(ti[0])}';
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 12),
@@ -117,17 +119,17 @@ class _RecordRowState extends State<_RecordRow> with SingleTickerProviderStateMi
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(r.name, style: displayStyle(17, color: p.ink, height: 1.15)),
+                      Txt(r.name, style: displayStyle(17, color: p.ink, height: 1.15)),
                       const SizedBox(height: 2),
-                      Text(dateText, style: sansStyle(12.5, color: p.inkSoft, height: 1.25)),
-                      Text(tithiText, style: sansStyle(12.5, color: p.inkSoft, height: 1.25)),
+                      Txt(dateText, style: sansStyle(12.5, color: p.inkSoft, height: 1.25)),
+                      Txt(tithiText, style: sansStyle(12.5, color: p.inkSoft, height: 1.25)),
                       if (next != null)
                         Container(
                           margin: const EdgeInsets.only(top: 7),
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                           decoration: BoxDecoration(color: p.indigoPale, borderRadius: BorderRadius.circular(5)),
-                          child: Text(
-                            'SHRADDHAM  ${dateEeeDMmmYUpper(next.$1)}',
+                          child: Txt(
+                            trArgs('SHRADDHAM  {date}', {'date': dateEeeDMmmYUpper(next.$1)}),
                             style: monoStyle(10.5, weight: FontWeight.bold, em: 0.06, color: p.indigo, height: 1.2),
                           ),
                         ),
@@ -188,7 +190,7 @@ class _RecordRowState extends State<_RecordRow> with SingleTickerProviderStateMi
     return showNoticeDialog(
       context,
       title: 'Remove record?',
-      message: 'This removes ${rec.name} and its saved dates. It cannot be undone.',
+      message: trArgs('This removes {name} and its saved dates. It cannot be undone.', {'name': tr(rec.name)}),
       action: 'Remove',
       onAction: () => c.removeRecordAt(index),
     );

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../core/dinam_controller.dart';
+import '../core/l10n.dart';
 import 'about_screen.dart';
 import 'calendar_tab.dart';
 import 'jathagam_tab.dart';
@@ -14,6 +15,7 @@ import 'shraddham_tab.dart';
 import 'splash_overlay.dart';
 import 'today_tab.dart';
 import 'vratham_tab.dart';
+import 'txt.dart';
 
 class DinamApp extends StatelessWidget {
   const DinamApp({super.key, required this.controller});
@@ -69,7 +71,7 @@ class DinamApp extends StatelessWidget {
       builder: (context, _) {
         final mode = controller.prefs.themeMode;
         return MaterialApp(
-          title: 'Vakya Naal',
+          title: L10n.isTa ? 'வாக்கிய நாள்' : 'Vakya Naal',
           debugShowCheckedModeBanner: false,
           theme: _theme(Palette.light),
           darkTheme: _theme(Palette.darkPalette),
@@ -316,7 +318,7 @@ class _BottomBar extends StatelessWidget {
                         const SizedBox(height: 2),
                         FittedBox(
                           fit: BoxFit.scaleDown,
-                          child: Text(
+                          child: Txt(
                             items[i].$1,
                             maxLines: 1,
                             style: sansStyle(

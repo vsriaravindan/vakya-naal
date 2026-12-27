@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/dinam_controller.dart';
 import '../core/festivals.dart';
-import '../core/formats.dart';
 import '../core/jyotisha.dart';
+import '../core/l10n.dart';
 import '../core/names.dart';
 import '../core/panchangam.dart';
 import '../core/tithi.dart';
@@ -11,6 +11,7 @@ import 'display.dart';
 import 'kit.dart';
 import 'palette.dart';
 import 'widgets.dart';
+import 'txt.dart';
 
 /// Full panchangam for a day: both sunrise and sunset readings, kalam,
 /// Abhijit, Brahma muhurta, good windows and the 16-part Gowri panchangam.
@@ -78,10 +79,10 @@ class _PanchangamSheetState extends State<_PanchangamSheet> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Panchangam', style: displayStyle(30, color: p.ink, height: 1.0)),
+                            Txt('Panchangam', style: displayStyle(30, color: p.ink, height: 1.0)),
                             const SizedBox(height: 2),
-                            Text(
-                              '${dateLong(day)} · ${tamilMonths[md.$1]} ${md.$2}',
+                            Txt(
+                              '${dateLong(day)} · ${lTamilMonth(md.$1)} ${md.$2}',
                               style: sansStyle(12.5, color: p.inkSoft),
                             ),
                           ],
@@ -97,13 +98,15 @@ class _PanchangamSheetState extends State<_PanchangamSheet> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Row(
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 6,
+                          alignment: WrapAlignment.spaceBetween,
+                          crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
-                            Expanded(
-                              child: Text(
-                                _sunset ? 'Reading at sunset' : 'Reading at sunrise',
-                                style: labelStyle(13.5, color: p.ink),
-                              ),
+                            Txt(
+                              _sunset ? 'Reading at sunset' : 'Reading at sunrise',
+                              style: labelStyle(13.5, color: p.ink),
                             ),
                             _MiniToggle(
                               left: 'Sunrise',
@@ -130,18 +133,20 @@ class _PanchangamSheetState extends State<_PanchangamSheet> {
                                         FittedBox(
                                           fit: BoxFit.scaleDown,
                                           alignment: Alignment.centerLeft,
-                                          child: Text(
+                                          child: Txt(
                                             t.bareName(th[0]),
                                             style: displayStyle(40, color: p.onNight, height: 1.0),
                                           ),
                                         ),
                                         const SizedBox(height: 3),
-                                        Text(
-                                          '${t.scriptName(th[0])} · ${pakshaName(th[0])}',
+                                        Txt(
+                                          L10n.isTa
+                                              ? '${pakshaName(th[0])} · ${pakshaEnglish(th[0])}'
+                                              : '${t.scriptName(th[0])} · ${pakshaName(th[0])}',
                                           style: tamilStyle(14, color: p.onNight),
                                         ),
                                         const SizedBox(height: 10),
-                                        Text(
+                                        Txt(
                                           '${hm(th[1])} → ${hm(th[2])}',
                                           style: sansStyle(13, color: p.nightSoft, weight: FontWeight.w600),
                                         ),
@@ -158,10 +163,20 @@ class _PanchangamSheetState extends State<_PanchangamSheet> {
                               ),
                               const SizedBox(height: 14),
                               _NightLedger(rows: [
-                                ('Tithi', '${t.label(th[0])} · ${t.scriptName(th[0])}'),
-                                ('Nakshatra', '${nakshatraNames[nak]} · ${nakshatraScript(nak)} · pada ${t.nakshatraPadaAt(moment)}'),
-                                ('Yoga', yogaNames[yoga]),
-                                ('Karana', karanaNameOf(karana)),
+                                (
+                                  tr('Tithi'),
+                                  L10n.isTa
+                                      ? t.label(th[0])
+                                      : '${t.label(th[0])} · ${t.scriptName(th[0])}',
+                                ),
+                                (
+                                  tr('Nakshatra'),
+                                  L10n.isTa
+                                      ? '${lNak(nak)} · ${lPada(t.nakshatraPadaAt(moment))}'
+                                      : '${nakshatraNames[nak]} · ${nakshatraScript(nak)} · pada ${t.nakshatraPadaAt(moment)}',
+                                ),
+                                (tr('Yoga'), lYoga(yoga)),
+                                (tr('Karana'), karanaNameOf(karana)),
                               ]),
                             ],
                           ),
@@ -171,7 +186,7 @@ class _PanchangamSheetState extends State<_PanchangamSheet> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              Text('Sun & sky', style: displayStyle(21, color: p.ink, height: 1.05)),
+                              Txt('Sun & sky', style: displayStyle(21, color: p.ink, height: 1.05)),
                               const SizedBox(height: 6),
                               LedgerRow(label: 'Sunrise', value: hm(sunrise), icon: Icons.wb_twilight_rounded, dense: true),
                               LedgerRow(label: 'Sunset', value: hm(sunset), icon: Icons.nights_stay_rounded, dense: true),
@@ -185,9 +200,9 @@ class _PanchangamSheetState extends State<_PanchangamSheet> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              Text('Kalam', style: displayStyle(21, color: p.ink, height: 1.05)),
+                              Txt('Kalam', style: displayStyle(21, color: p.ink, height: 1.05)),
                               const SizedBox(height: 2),
-                              Text('Avoid beginning anything important in these windows.', style: sansStyle(12, color: p.inkSoft)),
+                              Txt('Avoid beginning anything important in these windows.', style: sansStyle(12, color: p.inkSoft)),
                               const SizedBox(height: 10),
                               Row(
                                 children: [
@@ -206,9 +221,9 @@ class _PanchangamSheetState extends State<_PanchangamSheet> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              Text('Good windows', style: displayStyle(21, color: p.ink, height: 1.05)),
+                              Txt('Good windows', style: displayStyle(21, color: p.ink, height: 1.05)),
                               const SizedBox(height: 2),
-                              Text('Good Gowri periods, Abhijit and Brahma muhurta, with Rahu kalam, Yamagandam and Kuligai cut out.', style: sansStyle(12, color: p.inkSoft, height: 1.35)),
+                              Txt('Good Gowri periods, Abhijit and Brahma muhurta, with Rahu kalam, Yamagandam and Kuligai cut out.', style: sansStyle(12, color: p.inkSoft, height: 1.35)),
                               const SizedBox(height: 8),
                               for (final s in good)
                                 Padding(
@@ -217,8 +232,8 @@ class _PanchangamSheetState extends State<_PanchangamSheet> {
                                     children: [
                                       Container(width: 8, height: 8, decoration: BoxDecoration(color: p.good, shape: BoxShape.circle)),
                                       const SizedBox(width: 9),
-                                      Expanded(child: Text(s.name, style: sansStyle(13.5, color: p.ink, weight: FontWeight.w600))),
-                                      Text(spanText(s), style: sansStyle(13, color: p.inkSoft)),
+                                      Expanded(child: Txt(lSpanName(s.name), style: sansStyle(13.5, color: p.ink, weight: FontWeight.w600))),
+                                      Txt(spanText(s), style: sansStyle(13, color: p.inkSoft)),
                                     ],
                                   ),
                                 ),
@@ -230,13 +245,13 @@ class _PanchangamSheetState extends State<_PanchangamSheet> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              Text('Gowri panchangam', style: displayStyle(21, color: p.ink, height: 1.05)),
+                              Txt('Gowri panchangam', style: displayStyle(21, color: p.ink, height: 1.05)),
                               const SizedBox(height: 2),
-                              Text('Eight parts of the day, eight of the night. Auspicious names are marked.', style: sansStyle(12, color: p.inkSoft)),
+                              Txt('Eight parts of the day, eight of the night. Auspicious names are marked.', style: sansStyle(12, color: p.inkSoft)),
                               const SizedBox(height: 10),
                               _GowriGrid(spans: gowri.sublist(0, 8), p: p),
                               const SizedBox(height: 10),
-                              Text('Night', style: labelStyle(12.5, color: p.inkSoft, strong: true)),
+                              Txt('Night', style: labelStyle(12.5, color: p.inkSoft, strong: true)),
                               const SizedBox(height: 4),
                               _GowriGrid(spans: gowri.sublist(8, 16), p: p),
                             ],
@@ -248,7 +263,7 @@ class _PanchangamSheetState extends State<_PanchangamSheet> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                Text('On this day', style: displayStyle(21, color: p.ink, height: 1.05)),
+                                Txt('On this day', style: displayStyle(21, color: p.ink, height: 1.05)),
                                 const SizedBox(height: 4),
                                 for (final m in marks)
                                   Padding(
@@ -258,7 +273,7 @@ class _PanchangamSheetState extends State<_PanchangamSheet> {
                                         Icon(festivalIcon(m.id), size: 18, color: toneColor(p, m.tone)),
                                         const SizedBox(width: 9),
                                         Expanded(
-                                          child: Text(
+                                          child: Txt(
                                             m.name,
                                             style: sansStyle(14, color: p.ink, weight: m.major ? FontWeight.w700 : FontWeight.w500),
                                           ),
@@ -271,7 +286,10 @@ class _PanchangamSheetState extends State<_PanchangamSheet> {
                             ),
                           ),
                         InfoNote(
-                          'Tithi, nakshatra, yoga and karana are read from Vakya (Vakyakarana) nirayana longitudes — Kali ahargana, Bhupajna and the Moon table. Sunrise and sunset are the Vakya times for ${c.prefs.locName} (06:00 / 18:00 local mean time ± half Cara + Bhujantara).',
+                          trArgs(
+                            'Tithi, nakshatra, yoga and karana are read from Vakya (Vakyakarana) nirayana longitudes — Kali ahargana, Bhupajna and the Moon table. Sunrise and sunset are the Vakya times for {place} (06:00 / 18:00 local mean time ± half Cara + Bhujantara).',
+                            {'place': c.prefs.locName},
+                          ),
                         ),
                       ],
                     ),
@@ -308,20 +326,23 @@ class _MiniToggle extends StatelessWidget {
             color: selected ? p.ink : Colors.transparent,
             borderRadius: BorderRadius.circular(20),
           ),
-          child: Text(label, style: sansStyle(12, weight: FontWeight.w600, color: selected ? p.paper : p.inkSoft)),
+          child: Txt(label, style: sansStyle(12, weight: FontWeight.w600, color: selected ? p.paper : p.inkSoft)),
         ),
       );
     }
 
-    return Container(
-      padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(color: p.paperDeep, borderRadius: BorderRadius.circular(24), border: Border.all(color: p.line)),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          item(left, !rightSelected, () => onChanged(false), const ValueKey('panchanga_sunrise')),
-          item(right, rightSelected, () => onChanged(true), const ValueKey('panchanga_sunset')),
-        ],
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Container(
+        padding: const EdgeInsets.all(3),
+        decoration: BoxDecoration(color: p.paperDeep, borderRadius: BorderRadius.circular(24), border: Border.all(color: p.line)),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            item(left, !rightSelected, () => onChanged(false), const ValueKey('panchanga_sunrise')),
+            item(right, rightSelected, () => onChanged(true), const ValueKey('panchanga_sunset')),
+          ],
+        ),
       ),
     );
   }
@@ -344,10 +365,10 @@ class _NightLedger extends StatelessWidget {
               children: [
                 SizedBox(
                   width: 84,
-                  child: Text(rows[i].$1, style: sansStyle(12, color: p.nightSoft, weight: FontWeight.w500)),
+                  child: Txt(rows[i].$1, style: sansStyle(12, color: p.nightSoft, weight: FontWeight.w500)),
                 ),
                 Expanded(
-                  child: Text(rows[i].$2, style: sansStyle(14, color: p.onNight, weight: FontWeight.w600, height: 1.3)),
+                  child: Txt(rows[i].$2, style: sansStyle(14, color: p.onNight, weight: FontWeight.w600, height: 1.3)),
                 ),
               ],
             ),
@@ -377,9 +398,9 @@ class _KalamTile extends StatelessWidget {
         children: [
           Icon(icon, size: 17, color: p.strongFor(tone)),
           const SizedBox(height: 8),
-          Text(name, style: sansStyle(11.5, color: p.inkSoft, weight: FontWeight.w600)),
+          Txt(name, style: sansStyle(11.5, color: p.inkSoft, weight: FontWeight.w600)),
           const SizedBox(height: 2),
-          Text('${hmShort(span.start)} – ${hmShort(span.end)}', style: sansStyle(12.5, color: p.ink, weight: FontWeight.w700)),
+          Txt('${hmShort(span.start)} – ${hmShort(span.end)}', style: sansStyle(12.5, color: p.ink, weight: FontWeight.w700)),
         ],
       ),
     );
@@ -411,13 +432,13 @@ class _GowriGrid extends StatelessWidget {
                 const SizedBox(width: 8),
                 SizedBox(
                   width: 78,
-                  child: Text(
-                    spans[i].name,
+                  child: Txt(
+                    lGowri(spans[i].name),
                     style: sansStyle(12.5, color: p.ink, weight: Panchangam.instance.isAuspicious(spans[i].name) ? FontWeight.w700 : FontWeight.w400),
                   ),
                 ),
                 Expanded(
-                  child: Text(
+                  child: Txt(
                     '${hmShort(spans[i].start)} – ${hmShort(spans[i].end)}',
                     style: sansStyle(12, color: p.inkSoft),
                   ),

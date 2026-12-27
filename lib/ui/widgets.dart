@@ -4,9 +4,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/dinam_controller.dart';
 import '../core/formats.dart';
+import '../core/l10n.dart';
 import '../core/tithi.dart';
 import 'glyphs.dart';
 import 'palette.dart';
+import 'txt.dart';
 
 // ------------------------------------------------------------- toast (overlay)
 void showToast(BuildContext context, String message) {
@@ -29,7 +31,7 @@ void showToast(BuildContext context, String message) {
                 borderRadius: BorderRadius.circular(24),
                 border: Border.all(color: const Color(0x33FFFFFF)),
               ),
-              child: Text(message, style: sansStyle(13.5, color: const Color(0xFFFBF3E3), weight: FontWeight.w500)),
+              child: Txt(message, style: sansStyle(13.5, color: const Color(0xFFFBF3E3), weight: FontWeight.w500)),
             ),
           ),
         ),
@@ -54,7 +56,7 @@ Future<T?> showSheet<T>(
   return showGeneralDialog<T>(
     context: context,
     barrierDismissible: barrierDismissible,
-    barrierLabel: 'Close',
+    barrierLabel: tr('Close'),
     barrierColor: Colors.black.withValues(alpha: p.dark ? 0.6 : 0.4),
     transitionDuration: const Duration(milliseconds: 240),
     pageBuilder: (ctx, _, _) {
@@ -107,7 +109,7 @@ class SectionTitle extends StatelessWidget {
             margin: const EdgeInsets.only(right: 7),
             decoration: BoxDecoration(color: accent, shape: BoxShape.circle),
           ),
-          Text(
+          Txt(
             text,
             style: monoStyle(10, weight: FontWeight.bold, em: 0.06, color: accent, height: 1.2),
           ),
@@ -162,7 +164,7 @@ class HintText extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(bottom: 6),
-        child: Text(text, style: sansStyle(13, color: palette.inkSoft, height: 1.25)),
+        child: Txt(text, style: sansStyle(13, color: palette.inkSoft, height: 1.25)),
       );
 }
 
@@ -176,7 +178,7 @@ class TagPill extends StatelessWidget {
         margin: const EdgeInsets.only(top: 14),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(20)),
-        child: Text(text, style: monoStyle(9.5, weight: FontWeight.bold, em: 0.05, color: fg, height: 1.2)),
+        child: Txt(text, style: monoStyle(9.5, weight: FontWeight.bold, em: 0.05, color: fg, height: 1.2)),
       );
 }
 
@@ -210,7 +212,7 @@ class SmallButton extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Flexible(
-              child: Text(
+              child: Txt(
                 label,
                 maxLines: 1,
                 softWrap: false,
@@ -246,7 +248,7 @@ class SheetButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(24),
           border: filled ? null : Border.all(color: palette.lineStrong, width: 1),
         ),
-        child: Text(label, style: mediumStyle(14, color: filled ? palette.paper : palette.ink)),
+        child: Txt(label, style: mediumStyle(14, color: filled ? palette.paper : palette.ink)),
       ),
     );
     if (!filled) return btn;
@@ -294,7 +296,7 @@ class DinamTextField extends StatelessWidget {
         style: sansStyle(15.5, color: p.ink),
         cursorColor: p.gold,
         decoration: InputDecoration(
-          hintText: hint.isEmpty ? null : hint,
+          hintText: hint.isEmpty ? null : tr(hint),
           hintStyle: sansStyle(15.5, color: p.inkSoft),
           filled: true,
           fillColor: p.paperDeep,
@@ -323,7 +325,7 @@ class DinamTextField extends StatelessWidget {
 
 Widget formLabel(Palette p, String text) => Padding(
       padding: const EdgeInsets.fromLTRB(2, 6, 0, 6),
-      child: Text(text, style: labelStyle(12.5, color: p.inkSoft, strong: true)),
+      child: Txt(text, style: labelStyle(12.5, color: p.inkSoft, strong: true)),
     );
 
 class DinamDropdown extends StatelessWidget {
@@ -364,7 +366,7 @@ class DinamDropdown extends StatelessWidget {
               for (var i = 0; i < options.length; i++)
                 DropdownMenuItem<int>(
                   value: i,
-                  child: Text(options[i], overflow: TextOverflow.ellipsis, style: sansStyle(15, color: p.ink)),
+                  child: Txt(options[i], overflow: TextOverflow.ellipsis, style: sansStyle(15, color: p.ink)),
                 ),
             ],
             onChanged: (v) {
@@ -403,7 +405,7 @@ class FormCard extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
+          Txt(
             title,
             style: displayStyle(27, color: palette.ink, height: 1.05),
           ),
@@ -489,7 +491,7 @@ Future<void> showNoticeDialog(
     title: title,
     saveLabel: action,
     onSave: onAction,
-    body: (ctx) => [Text(message, style: sansStyle(14, color: p.inkSoft, height: 1.35))],
+    body: (ctx) => [Txt(message, style: sansStyle(14, color: p.inkSoft, height: 1.35))],
   );
 }
 
@@ -594,7 +596,7 @@ class PlaceFieldState extends State<PlaceField> {
           children: [
             Icon(Icons.place_rounded, size: 16, color: p.gold),
             const SizedBox(width: 5),
-            Expanded(child: Text(_chosen, style: labelStyle(13.5, color: p.goldDeep, strong: true))),
+            Expanded(child: Txt(_chosen, style: labelStyle(13.5, color: p.goldDeep, strong: true))),
           ],
         ),
       ),
@@ -616,7 +618,7 @@ class PlaceFieldState extends State<PlaceField> {
             child: _hits.isEmpty
                 ? Padding(
                     padding: const EdgeInsets.fromLTRB(8, 10, 8, 10),
-                    child: Text('No match', style: sansStyle(12.5, color: p.inkSoft)),
+                    child: Txt('No match', style: sansStyle(12.5, color: p.inkSoft)),
                   )
                 : ListView.separated(
                     shrinkWrap: true,
@@ -641,9 +643,9 @@ class PlaceFieldState extends State<PlaceField> {
                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
                           child: Row(
                             children: [
-                              Expanded(child: Text(hit.$1, style: sansStyle(14.5, color: p.ink, weight: FontWeight.w500))),
+                              Expanded(child: Txt(hit.$1, style: sansStyle(14.5, color: p.ink, weight: FontWeight.w500))),
                               if (i < _hitStates.length && _hitStates[i].isNotEmpty)
-                                Text(_hitStates[i], style: sansStyle(11.5, color: p.inkSoft)),
+                                Txt(_hitStates[i], style: sansStyle(11.5, color: p.inkSoft)),
                             ],
                           ),
                         ),
@@ -780,7 +782,7 @@ class _CalendarPickerState extends State<_CalendarPicker> {
                       borderRadius: BorderRadius.circular(8),
                       border: isSel ? null : Border.all(color: p.gold.withValues(alpha: 0), width: 1),
                     ),
-                    child: Text(
+                    child: Txt(
                       '$d',
                       style: sansStyle(14, color: isSel ? p.onGold : p.ink),
                     ),
@@ -819,8 +821,8 @@ class _CalendarPickerState extends State<_CalendarPicker> {
                       child: GestureDetector(
                         behavior: HitTestBehavior.opaque,
                         onTap: _pickMonthYear,
-                        child: Text(
-                          '${gregMonths[month]}  $year',
+                        child: Txt(
+                          '${lGregMonth(month)}  $year',
                           textAlign: TextAlign.center,
                           style: monoStyle(11, weight: FontWeight.bold, em: 0.14, color: p.ink),
                         ),
@@ -852,9 +854,15 @@ class _CalendarPickerState extends State<_CalendarPicker> {
                 const SizedBox(height: 10),
                 Row(
                   children: [
-                    for (final w in const ['M', 'T', 'W', 'T', 'F', 'S', 'S'])
+                    for (var wd = 0; wd < 7; wd++)
                       Expanded(
-                        child: Text(w, textAlign: TextAlign.center, style: monoStyle(9.5, color: p.inkSoft)),
+                        child: Txt(
+                          L10n.isTa
+                              ? lWeekdayShortSun(wd).substring(0, 1)
+                              : const ['S', 'M', 'T', 'W', 'T', 'F', 'S'][wd],
+                          textAlign: TextAlign.center,
+                          style: monoStyle(9.5, color: p.inkSoft),
+                        ),
                       ),
                   ],
                 ),
@@ -882,7 +890,7 @@ class _CalendarPickerState extends State<_CalendarPicker> {
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-          child: Text(t, style: sansStyle(18, color: p.inkSoft)),
+          child: Txt(t, style: sansStyle(18, color: p.inkSoft)),
         ),
       );
 }
@@ -907,7 +915,6 @@ class _MonthYearPicker extends StatefulWidget {
 class _MonthYearPickerState extends State<_MonthYearPicker> {
   late int selMonth = widget.startMonth;
   late int selYear = widget.startYear;
-  static const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   // 36 dp per year row; centre the selected year ~80 dp from the top.
   late final ScrollController _yearScroll = ScrollController(
     initialScrollOffset: ((selYear - (widget.startYear - 90)) * 36.0 - 80.0).clamp(0.0, double.infinity),
@@ -928,7 +935,7 @@ class _MonthYearPickerState extends State<_MonthYearPicker> {
               color: selected ? p.goldPale : null,
               borderRadius: BorderRadius.circular(6),
             ),
-            child: Text(
+            child: Txt(
               label,
               style: selected
                   ? monoStyle(13, weight: FontWeight.bold, color: p.ink)
@@ -959,7 +966,7 @@ class _MonthYearPickerState extends State<_MonthYearPicker> {
                         padding: EdgeInsets.zero,
                         children: [
                           for (var m = 0; m < 12; m++)
-                            cell(_months[m], m == selMonth, () => setState(() => selMonth = m)),
+                            cell(lGregMonthShort(m), m == selMonth, () => setState(() => selMonth = m)),
                         ],
                       ),
                     ),
@@ -1047,7 +1054,7 @@ class _ClockPickerState extends State<_ClockPicker> {
               borderRadius: BorderRadius.circular(9),
               border: on ? null : Border.all(color: p.line, width: 1),
             ),
-            child: Text(t, style: monoStyle(13, weight: FontWeight.bold, color: on ? p.onGold : p.ink)),
+            child: Txt(t, style: monoStyle(13, weight: FontWeight.bold, color: on ? p.onGold : p.ink)),
           ),
         ),
       ),
@@ -1101,7 +1108,7 @@ class _ClockPickerState extends State<_ClockPicker> {
               children: [
                 Padding(
                   padding: const EdgeInsets.fromLTRB(0, 4, 0, 12),
-                  child: Text(
+                  child: Txt(
                     _fmtHmAm(hour12, minute, pm),
                     textAlign: TextAlign.center,
                     style: TextStyle(
@@ -1120,7 +1127,7 @@ class _ClockPickerState extends State<_ClockPicker> {
                 ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(3, 0, 0, 4),
-                  child: Text('HOUR', style: monoStyle(9.5, em: 0.1, color: p.inkSoft)),
+                  child: Txt('HOUR', style: monoStyle(9.5, em: 0.1, color: p.inkSoft)),
                 ),
                 for (final start in const [1, 5, 9])
                   Row(
@@ -1131,7 +1138,7 @@ class _ClockPickerState extends State<_ClockPicker> {
                   ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(3, 8, 0, 4),
-                  child: Text('MINUTE', style: monoStyle(9.5, em: 0.1, color: p.inkSoft)),
+                  child: Txt('MINUTE', style: monoStyle(9.5, em: 0.1, color: p.inkSoft)),
                 ),
                 for (final start in const [0, 20, 40])
                   Row(
@@ -1209,7 +1216,7 @@ class _TithiPickerState extends State<_TithiPicker> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('CHOOSE TITHIS', style: monoStyle(10.5, weight: FontWeight.bold, em: 0.14, color: p.inkSoft)),
+              Txt('CHOOSE TITHIS', style: monoStyle(10.5, weight: FontWeight.bold, em: 0.14, color: p.inkSoft)),
               const SizedBox(height: 12),
               SizedBox(
                 height: 360,
@@ -1247,7 +1254,7 @@ class _TithiPickerState extends State<_TithiPicker> {
                                 side: BorderSide(color: p.inkSoft, width: 1.5),
                               ),
                             ),
-                            Expanded(child: Text(Tithi.instance.label(n), style: sansStyle(14, color: p.ink))),
+                            Expanded(child: Txt(Tithi.instance.label(n), style: sansStyle(14, color: p.ink))),
                           ],
                         ),
                       ),

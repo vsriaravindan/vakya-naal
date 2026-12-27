@@ -40,13 +40,14 @@ object DinamState {
         val lat: Double,
         val lon: Double,
         val tithiBasis: String,
+        val lang: String,
         val natalMoon: Int,
         val observances: List<Obs>,
     )
 
     private const val FILE = "vakyanaal_state.json"
 
-    fun defaults() = Snapshot(10.3624, 77.9695, "sunset", -1, emptyList())
+    fun defaults() = Snapshot(10.3624, 77.9695, "sunset", "en", -1, emptyList())
 
     fun read(ctx: Context): Snapshot {
         return try {
@@ -75,6 +76,7 @@ object DinamState {
                 lat = o.optDouble("lat", 10.3624),
                 lon = o.optDouble("lon", 77.9695),
                 tithiBasis = o.optString("tithiBasis", "sunset"),
+                lang = o.optString("lang", "en"),
                 natalMoon = o.optInt("natalMoon", -1),
                 observances = obs,
             )
@@ -272,66 +274,112 @@ object ChandraAlertsNative {
     private const val NOTIFY_ID = 7201
     private val IST: TimeZone = TimeZone.getTimeZone("GMT+05:30")
 
-    fun ensureChannel(ctx: Context) {
+    private val monthsTa = arrayOf(
+        "ஜன", "பிப்", "மார்", "ஏப்", "மே", "ஜூன்",
+        "ஜூலை", "ஆக", "செப்", "அக்", "நவ", "டிச",
+    )
+    private val signsTa = arrayOf(
+        "மேஷம்", "ரிஷபம்", "மிதுனம்", "கடகம்", "சிம்மம்", "கன்னி",
+        "துலாம்", "விருச்சிகம்", "தனுசு", "மகரம்", "கும்பம்", "மீனம்",
+    )
+
+    fun ensureChannel(ctx: Context, ta: Boolean = false) {
         val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        if (nm.getNotificationChannel(CHANNEL) != null) return
-        val ch = NotificationChannel(CHANNEL, "Chandra Ashtamam", NotificationManager.IMPORTANCE_HIGH)
-        ch.description = "Reminds you the day before and on the day the Moon sits in the 8th from your Chandra."
+        val old = nm.getNotificationChannel(CHANNEL)
+        val wantName = if (ta) "சந்திர அஷ்டமம்" else "Chandra Ashtamam"
+        if (old != null && old.name == wantName) return
+        val ch = NotificationChannel(CHANNEL, wantName, NotificationManager.IMPORTANCE_HIGH)
+        ch.description = if (ta) {
+            "சந்திரன் உங்கள் சந்திரனிலிருந்து 8-ம் இடத்திற்கு வரும் முந்தைய நாளும் அன்றைய நாளும் நினைவூட்டும்."
+        } else {
+            "Reminds you the day before and on the day the Moon sits in the 8th from your Chandra."
+        }
         nm.createNotificationChannel(ch)
     }
 
     private fun dayStart(ms: Long): Long = TithiNative.dayStart(ms)
 
-    private fun endText(endMs: Long, todayStart: Long): String {
-        val df = SimpleDateFormat("d MMM", Locale.ENGLISH).apply { timeZone = IST }
+    private fun dayMon(ms: Long, ta: Boolean): String {
+        val c = Calendar.getInstance(IST).apply { timeInMillis = ms }
+        return if (ta) {
+            "${c.get(Calendar.DAY_OF_MONTH)} ${monthsTa[c.get(Calendar.MONTH)]}"
+        } else {
+            SimpleDateFormat("d MMM", Locale.ENGLISH).apply { timeZone = IST }.format(Date(ms))
+        }
+    }
+
+    private fun endText(endMs: Long, todayStart: Long, ta: Boolean): String {
         val tf = SimpleDateFormat("HH:mm", Locale.ENGLISH).apply { timeZone = IST }
-        return if (dayStart(endMs) == todayStart) "${tf.format(Date(endMs))} today"
-        else "${df.format(Date(endMs))} ${tf.format(Date(endMs))}"
+        return if (dayStart(endMs) == todayStart) {
+            if (ta) "${tf.format(Date(endMs))} இன்று" else "${tf.format(Date(endMs))} today"
+        } else {
+            "${dayMon(endMs, ta)} ${tf.format(Date(endMs))}"
+        }
     }
 
     /** `(title, body)` or null. */
     fun message(ctx: Context, nowMs: Long): Pair<String, String>? {
-        val natal = DinamState.read(ctx).natalMoon
+        val snap = DinamState.read(ctx)
+        val natal = snap.natalMoon
         if (natal < 0) return null
+        val ta = snap.lang == "ta"
         val eighth = (natal + 7) % 12
         val windows = TithiNative.transitWindows(eighth, nowMs - 172800000L, 4)
         if (windows.isEmpty()) return null
         val today = dayStart(nowMs)
         val tomorrow = today + 86400000L
-        val sign = TithiNative.signs[eighth]
+        val sign = if (ta) signsTa[eighth] else TithiNative.signs[eighth]
         val tf = SimpleDateFormat("HH:mm", Locale.ENGLISH).apply { timeZone = IST }
-        val df = SimpleDateFormat("d MMM", Locale.ENGLISH).apply { timeZone = IST }
+        val titleToday = if (ta) "சந்திர அஷ்டமம் இன்று" else "Chandra Ashtamam today"
+        val titleTomorrow = if (ta) "சந்திர அஷ்டமம் நாளை" else "Chandra Ashtamam tomorrow"
         val live = windows.firstOrNull { nowMs >= it.first && nowMs < it.second }
         val next = windows.firstOrNull { it.first > nowMs }
         if (live != null) {
             val startedToday = dayStart(live.first) == today
-            val until = endText(live.second, today)
+            val until = endText(live.second, today, ta)
             return if (startedToday) {
+                val t = tf.format(Date(live.first))
                 Pair(
-                    "Chandra Ashtamam today",
-                    "The Moon enters $sign, the 8th from your Chandra, at ${tf.format(Date(live.first))} today, until $until."
+                    titleToday,
+                    if (ta) {
+                        "சந்திரன் உங்கள் சந்திரனிலிருந்து 8-ம் இடமான $sign-க்கு இன்று $t மணிக்கு நுழைகிறது; $until வரை."
+                    } else {
+                        "The Moon enters $sign, the 8th from your Chandra, at $t today, until $until."
+                    }
                 )
             } else {
                 Pair(
-                    "Chandra Ashtamam today",
-                    "The Moon is in $sign, the 8th from your Chandra, until $until."
+                    titleToday,
+                    if (ta) {
+                        "சந்திரன் உங்கள் சந்திரனிலிருந்து 8-ம் இடமான $sign-ல் உள்ளது; $until வரை."
+                    } else {
+                        "The Moon is in $sign, the 8th from your Chandra, until $until."
+                    }
                 )
             }
         }
         if (next == null) return null
         val startDay = dayStart(next.first)
         val whenText = tf.format(Date(next.first))
-        val until2 = endText(next.second, today)
+        val until2 = endText(next.second, today, ta)
         if (startDay == today) {
             return Pair(
-                "Chandra Ashtamam today",
-                "The Moon enters $sign, the 8th from your Chandra, at $whenText today, until $until2."
+                titleToday,
+                if (ta) {
+                    "சந்திரன் உங்கள் சந்திரனிலிருந்து 8-ம் இடமான $sign-க்கு இன்று $whenText மணிக்கு நுழைகிறது; $until2 வரை."
+                } else {
+                    "The Moon enters $sign, the 8th from your Chandra, at $whenText today, until $until2."
+                }
             )
         }
         if (startDay != tomorrow) return null
         return Pair(
-            "Chandra Ashtamam tomorrow",
-            "The Moon enters $sign, the 8th from your Chandra, tomorrow (${df.format(Date(next.first))}) at $whenText, until $until2."
+            titleTomorrow,
+            if (ta) {
+                "சந்திரன் உங்கள் சந்திரனிலிருந்து 8-ம் இடமான $sign-க்கு நாளை (${dayMon(next.first, true)}) $whenText மணிக்கு நுழைகிறது; $until2 வரை."
+            } else {
+                "The Moon enters $sign, the 8th from your Chandra, tomorrow (${dayMon(next.first, false)}) at $whenText, until $until2."
+            }
         )
     }
 
@@ -342,7 +390,7 @@ object ChandraAlertsNative {
             ) return
             TithiNative.load(ctx)
             val now = System.currentTimeMillis()
-            val prefs = ctx.getSharedPreferences("dinam", Context.MODE_PRIVATE)
+            val prefs = ctx.getSharedPreferences("vakyanaal", Context.MODE_PRIVATE)
             val today = dayStart(now)
             val msg = message(ctx, now)
             val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
@@ -353,7 +401,7 @@ object ChandraAlertsNative {
                 }
                 return
             }
-            ensureChannel(ctx)
+            ensureChannel(ctx, DinamState.read(ctx).lang == "ta")
             val open = PendingIntent.getActivity(
                 ctx, 0, Intent(ctx, MainActivity::class.java),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE

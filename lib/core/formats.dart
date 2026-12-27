@@ -1,3 +1,4 @@
+import 'l10n.dart';
 import 'tithi.dart';
 
 const List<String> gregMonths = [
@@ -142,39 +143,39 @@ String _timeHmA(DateTime c) {
 
 String dateDMonY(int ms) {
   final c = ist(ms);
-  return '${c.day} ${gregMonthsShort[c.month - 1]} ${c.year}';
+  return '${c.day} ${lGregMonthShort(c.month - 1)} ${c.year}';
 }
 
 String dateDMon(int ms) {
   final c = ist(ms);
-  return '${c.day} ${gregMonthsShort[c.month - 1]}';
+  return '${c.day} ${lGregMonthShort(c.month - 1)}';
 }
 
 String dateEeeDMmmY(int ms) {
   final c = ist(ms);
-  return '${weekdayShort[c.weekday - 1]}, ${c.day} ${gregMonthsShort[c.month - 1]} ${c.year}';
+  return '${lWeekdayShort(c.weekday)}, ${c.day} ${lGregMonthShort(c.month - 1)} ${c.year}';
 }
 
 String dateEeeDMmmYUpper(int ms) => dateEeeDMmmY(ms).toUpperCase();
 
 String dateEeeDMmm(int ms) {
   final c = ist(ms);
-  return '${weekdayShort[c.weekday - 1]}, ${c.day} ${gregMonthsShort[c.month - 1]}';
+  return '${lWeekdayShort(c.weekday)}, ${c.day} ${lGregMonthShort(c.month - 1)}';
 }
 
 String dateEeeDMmmYLong(int ms) {
   final c = ist(ms);
-  return '${weekdayShort[c.weekday - 1]}, ${c.day} ${gregMonthsShort[c.month - 1]} ${c.year}';
+  return '${lWeekdayShort(c.weekday)}, ${c.day} ${lGregMonthShort(c.month - 1)} ${c.year}';
 }
 
 String dateEeeeDMMMM(int ms) {
   final c = ist(ms);
-  return '${weekdayLong[c.weekday - 1]}, ${c.day} ${gregMonths[c.month - 1]}';
+  return '${lWeekdayLong(c.weekday)}, ${c.day} ${lGregMonth(c.month - 1)}';
 }
 
 String dateEeeeDMMMMY(int ms) {
   final c = ist(ms);
-  return '${weekdayLong[c.weekday - 1]}, ${c.day} ${gregMonths[c.month - 1]} ${c.year}';
+  return '${lWeekdayLong(c.weekday)}, ${c.day} ${lGregMonth(c.month - 1)} ${c.year}';
 }
 
 String timeHHmm(int ms) => _timeHm(ist(ms));
@@ -189,22 +190,11 @@ String fmtClock(double minutesFromMidnight) {
   return '${two(h2)}:${two(m)} $ap';
 }
 
-String ordinal(int n) {
-  switch (n) {
-    case 1:
-      return '1st';
-    case 2:
-      return '2nd';
-    case 3:
-      return '3rd';
-    case 12:
-      return '12th';
-    default:
-      return '${n}th';
-  }
-}
+String ordinal(int n) => lOrdinal(n);
 
-String dashaGloss(String lord) {
+String dashaGloss(String lord) => L10n.isTa ? tr(_dashaGlossEn(lord)) : _dashaGlossEn(lord);
+
+String _dashaGlossEn(String lord) {
   switch (lord) {
     case 'Sevvai':
       return 'Driven and abrasive in equal part.';
@@ -229,14 +219,10 @@ String dashaGloss(String lord) {
 
 String karanaName(int tithiIndex, bool secondHalf) {
   final i = ((tithiIndex - 1) * 2) + (secondHalf ? 1 : 0);
-  if (i == 0) return 'Kimstughna';
-  if (i >= 57) {
-    return const ['Shakuni', 'Chatushpada', 'Naga', 'Kimstughna'][i - 57];
-  }
-  return karanaMovable[(i - 1) % 7];
+  return lKarana(i + 1);
 }
 
-String shortLabel(int n) => (n <= 15 ? 'Sukla ' : 'Krsna ') + Tithi.instance.bareName(n);
+String shortLabel(int n) => lShortLabel(n);
 
 String ruleText(List<int> tithis) => tithis.map((n) => Tithi.instance.label(n)).join(', ');
 

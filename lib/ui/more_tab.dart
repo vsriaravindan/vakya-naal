@@ -4,6 +4,7 @@ import '../core/dinam_controller.dart';
 import 'dialogs_extra.dart';
 import 'kit.dart';
 import 'palette.dart';
+import 'txt.dart';
 
 class MoreTab extends StatelessWidget {
   const MoreTab({super.key, required this.controller});
@@ -110,6 +111,30 @@ class MoreTab extends StatelessWidget {
                 ],
               ),
               _line(p),
+              _PrefHeader(icon: Icons.translate_rounded, title: 'App language', subtitle: 'Choose the language used across the app'),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: _Choice(
+                      label: 'English',
+                      selected: c.prefs.lang != 'ta',
+                      key: const ValueKey('lang_en'),
+                      onTap: () => c.setLang('en'),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: _Choice(
+                      label: 'தமிழ்',
+                      selected: c.prefs.lang == 'ta',
+                      key: const ValueKey('lang_ta'),
+                      onTap: () => c.setLang('ta'),
+                    ),
+                  ),
+                ],
+              ),
+              _line(p),
               _PrefHeader(icon: Icons.notifications_active_rounded, title: 'Chandra Ashtamam alerts', subtitle: 'A daily check at 08:00 alerts you the day before and on the day when the Moon enters the 8th from your Chandra.'),
               const SizedBox(height: 8),
               Align(
@@ -123,7 +148,7 @@ class MoreTab extends StatelessWidget {
                     final ok = await c.askNotifications(force: true);
                     if (context.mounted) {
                       ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-                        SnackBar(content: Text(ok ? 'Notifications allowed' : 'Notification permission was not granted')),
+                        SnackBar(content: Txt(ok ? 'Notifications allowed' : 'Notification permission was not granted')),
                       );
                     }
                   },
@@ -151,8 +176,8 @@ class MoreTab extends StatelessWidget {
                 key: const ValueKey('more_release'),
                 icon: Icons.new_releases_outlined,
                 tone: 'teal',
-                title: 'What\'s new in 2.0',
-                subtitle: 'Vakya engine, panchangam, jathagam, dasha, gochara, muhurta',
+                title: 'What\'s new in 1.1',
+                subtitle: 'Full Tamil interface, Vakya engine, panchangam, jathagam, dasha, gochara, muhurta',
                 onTap: c.openAbout,
               ),
             ],
@@ -160,7 +185,7 @@ class MoreTab extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         Center(
-          child: Text('Vakya Naal 1.0.0 · offline Vakya panchangam · no INTERNET permission', style: sansStyle(11, color: p.inkSoft)),
+          child: Txt('Vakya Naal 1.1.0 · offline Vakya panchangam · no INTERNET permission', style: sansStyle(11, color: p.inkSoft)),
         ),
         const SizedBox(height: 12),
       ],
@@ -199,9 +224,9 @@ class _MenuRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: sansStyle(14.5, color: p.ink, weight: FontWeight.w700)),
+                  Txt(title, style: sansStyle(14.5, color: p.ink, weight: FontWeight.w700)),
                   const SizedBox(height: 1),
-                  Text(subtitle, style: sansStyle(11.5, color: p.inkSoft, height: 1.3)),
+                  Txt(subtitle, style: sansStyle(11.5, color: p.inkSoft, height: 1.3)),
                 ],
               ),
             ),
@@ -235,9 +260,9 @@ class _PrefHeader extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, style: sansStyle(14, color: p.ink, weight: FontWeight.w700)),
+              Txt(title, style: sansStyle(14, color: p.ink, weight: FontWeight.w700)),
               const SizedBox(height: 2),
-              Text(subtitle, style: sansStyle(12, color: p.inkSoft, height: 1.35)),
+              Txt(subtitle, style: sansStyle(12, color: p.inkSoft, height: 1.35)),
             ],
           ),
         ),
@@ -266,7 +291,7 @@ class _Choice extends StatelessWidget {
           borderRadius: BorderRadius.circular(22),
           border: Border.all(color: selected ? p.ink : p.line),
         ),
-        child: Text(label, style: sansStyle(13, color: selected ? p.paper : p.inkSoft, weight: FontWeight.w600)),
+        child: Txt(label, style: sansStyle(13, color: selected ? p.paper : p.inkSoft, weight: FontWeight.w600)),
       ),
     );
   }

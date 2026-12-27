@@ -1,4 +1,5 @@
 import 'formats.dart';
+import 'l10n.dart';
 import 'tithi.dart';
 
 /// "Chandra Ashtamam today / tomorrow" notification text.
@@ -13,7 +14,7 @@ class ChandraAlerts {
 
   static String endText(int endMs, int todayStart) {
     if (dayStart(endMs) == todayStart) {
-      return '${timeHHmm(endMs)} today';
+      return trArgs('{time} today', {'time': timeHHmm(endMs)});
     }
     return '${dateDMon(endMs)} ${timeHHmm(endMs)}';
   }
@@ -27,7 +28,7 @@ class ChandraAlerts {
     if (windows.isEmpty) return null;
     final today = dayStart(nowMs);
     final tomorrow = today + 86400000;
-    final sign = Tithi.signs[eighth];
+    final sign = lRasi(eighth);
     (int, int)? live;
     for (final w in windows) {
       if (nowMs >= w.$1 && nowMs < w.$2) {
@@ -47,13 +48,20 @@ class ChandraAlerts {
       final until = endText(live.$2, today);
       if (startedToday) {
         return (
-          'Chandra Ashtamam today',
-          'The Moon enters $sign, the 8th from your Chandra, at ${timeHHmm(live.$1)} today, until $until.',
+          tr('Chandra Ashtamam today'),
+          trArgs('The Moon enters {sign}, the 8th from your Chandra, at {time} today, until {until}.', {
+            'sign': sign,
+            'time': timeHHmm(live.$1),
+            'until': until,
+          }),
         );
       }
       return (
-        'Chandra Ashtamam today',
-        'The Moon is in $sign, the 8th from your Chandra, until $until.',
+        tr('Chandra Ashtamam today'),
+        trArgs('The Moon is in {sign}, the 8th from your Chandra, until {until}.', {
+          'sign': sign,
+          'until': until,
+        }),
       );
     }
     if (next == null) return null;
@@ -62,14 +70,23 @@ class ChandraAlerts {
     final until2 = endText(next.$2, today);
     if (startDay == today) {
       return (
-        'Chandra Ashtamam today',
-        'The Moon enters $sign, the 8th from your Chandra, at $whenText today, until $until2.',
+        tr('Chandra Ashtamam today'),
+        trArgs('The Moon enters {sign}, the 8th from your Chandra, at {when} today, until {until}.', {
+          'sign': sign,
+          'when': whenText,
+          'until': until2,
+        }),
       );
     }
     if (startDay != tomorrow) return null;
     return (
-      'Chandra Ashtamam tomorrow',
-      'The Moon enters $sign, the 8th from your Chandra, tomorrow (${dateDMon(next.$1)}) at $whenText, until $until2.',
+      tr('Chandra Ashtamam tomorrow'),
+      trArgs('The Moon enters {sign}, the 8th from your Chandra, tomorrow ({date}) at {when}, until {until}.', {
+        'sign': sign,
+        'date': dateDMon(next.$1),
+        'when': whenText,
+        'until': until2,
+      }),
     );
   }
 }

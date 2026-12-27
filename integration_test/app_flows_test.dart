@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 
 import 'package:vakya_naal/core/dinam_controller.dart';
 import 'package:vakya_naal/core/dinam_platform.dart';
+import 'package:vakya_naal/core/models.dart';
 import 'package:vakya_naal/core/prefs_store.dart';
 import 'package:vakya_naal/ui/home_shell.dart';
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
@@ -481,9 +482,114 @@ void main() {
     expect(c.prefs.observances, isEmpty);
     expect(find.textContaining('No observances yet.'), findsOneWidget);
 
+
+    // ------------------------------------------------------------ Tamil UI
+    await tapKey('tab_4');
+    await withTimeout(tester.ensureVisible(find.byKey(const ValueKey('lang_ta'))), 'ensureVisible lang_ta', seconds: 15);
+    await settle();
+    await tapKey('lang_ta');
+    expect(c.prefs.lang, 'ta');
+    expect(find.text('மேலும்'), findsWidgets);
+    await withTimeout(tester.ensureVisible(find.byKey(const ValueKey('lang_ta'))), 'ensureVisible lang_ta shot', seconds: 15);
+    await settle();
+    await shot('41_more_tamil');
+
+    // Seed a birth chart, an observance and a shraddha record for the Tamil screens.
+    await c.saveBirth(
+      birthMs: DateTime.utc(1990, 8, 15, 5, 0).millisecondsSinceEpoch,
+      natalMoon: 4,
+      natalNak: 11,
+      name: 'Meera',
+      isoDate: '1990-08-15',
+      hhmm: '10:30',
+      place: 'Madurai',
+      birthLat: 9.9252,
+      birthLon: 78.1198,
+    );
+    await c.addObservance(const Observance(
+      id: 'e2e_ta',
+      name: 'Pradosham',
+      tithis: [13, 28],
+      wallpaperUri: '',
+      restoreUri: '',
+      enabled: true,
+    ));
+    await c.saveRecord(-1, const ShraddhaRecord(
+      name: 'Thattha',
+      ms: 650679000000,
+      date: '1990-08-15',
+      time: '10:30',
+      place: 'Madurai',
+    ));
+    await settle();
+
+    await tapKey('tab_0');
+    await scrollTop();
+    expect(find.textContaining('வணக்கம்'), findsOneWidget);
+    await shot('42_today_tamil');
+
+    await tapKey('panchangam_seal');
+    expect(find.text('கௌரி பஞ்சாங்கம்'), findsOneWidget);
+    await shot('43_panchangam_tamil');
+    await tapText('மூடு');
+
+    await tapKey('tab_1');
+    expect(find.text('இந்த மாதம்'), findsOneWidget);
+    await shot('44_calendar_tamil');
+
+    await tapKey('tab_2');
+    expect(find.text('ராசி · D1'), findsOneWidget);
+    await shot('45_jathagam_tamil');
+    await tapKey('jtab_1');
+    expect(find.text('இப்போது நடப்பது'), findsOneWidget);
+    await shot('46_dasha_tamil');
+    await tapKey('jtab_2');
+    expect(find.text('சாடே சாதி'), findsOneWidget);
+    await shot('47_transits_tamil');
+    await tapKey('jtab_3');
+    expect(find.text('சர்வாஷ்டகவர்க்கம்'), findsOneWidget);
+    await shot('48_ashtakavarga_tamil');
+
+    await tapKey('tab_4');
+    await withTimeout(tester.ensureVisible(find.byKey(const ValueKey('more_muhurta'))), 'ensureVisible muhurta ta', seconds: 15);
+    await settle();
+    await tapKey('more_muhurta');
+    expect(find.text('சுப நேரங்கள்'), findsOneWidget);
+    await shot('49_muhurta_tamil');
+    await tapKey('overlay_back');
+
+    await withTimeout(tester.ensureVisible(find.byKey(const ValueKey('more_gochara'))), 'ensureVisible gochara ta', seconds: 15);
+    await settle();
+    await tapKey('more_gochara');
+    expect(find.text('கோச்சாரம்'), findsOneWidget);
+    await shot('50_gochara_tamil');
+    await tapKey('overlay_back');
+
+    await withTimeout(tester.ensureVisible(find.byKey(const ValueKey('more_about'))), 'ensureVisible about ta', seconds: 15);
+    await settle();
+    await tapKey('more_about');
+    expect(find.text('வாக்கிய நாள் பற்றி'), findsOneWidget);
+    await shot('51_about_tamil');
+    await tapKey('overlay_back');
+
+    await withTimeout(tester.ensureVisible(find.byKey(const ValueKey('more_shraddham'))), 'ensureVisible shraddham ta', seconds: 15);
+    await settle();
+    await tapKey('more_shraddham');
+    expect(find.text('சிரார்த்த தேதிகள்'), findsOneWidget);
+    await shot('52_shraddham_tamil');
+    await tapKey('overlay_back');
+
+    await tapKey('tab_3');
+    expect(find.text('விரதம் சேர்'), findsOneWidget);
+    await shot('53_vratham_tamil');
+    await tapKey('add_observance');
+    expect(find.text('புதிய விரதம்'), findsOneWidget);
+    await shot('54_add_observance_tamil');
+    await tapText('ரத்து');
+
     // Done marker for the host watcher.
     try {
       await e2e.invokeMethod<void>('log', 'DONE');
     } catch (_) {}
-  }, timeout: const Timeout(Duration(minutes: 16)));
+  }, timeout: const Timeout(Duration(minutes: 20)));
 }

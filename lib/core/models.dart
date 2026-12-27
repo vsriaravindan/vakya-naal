@@ -94,6 +94,7 @@ class ShraddhaRecord {
 class PrefsData {
   PrefsData({
     this.themeMode = 'system',
+    this.lang = 'en',
     this.tithiBasis = 'sunrise',
     this.locName = 'Dindigul',
     this.lat = 10.3624,
@@ -113,6 +114,7 @@ class PrefsData {
   });
 
   String themeMode;
+  String lang;
   String tithiBasis;
   String locName;
   double lat;
@@ -132,6 +134,7 @@ class PrefsData {
 
   Map<String, dynamic> toJson() => {
         'themeMode': themeMode,
+        'lang': lang,
         'tithiBasis': tithiBasis,
         'locName': locName,
         'lat': lat,
@@ -152,6 +155,7 @@ class PrefsData {
 
   static PrefsData fromJson(Map<String, dynamic> o) => PrefsData(
         themeMode: o['themeMode'] as String? ?? 'system',
+        lang: o['lang'] as String? ?? 'en',
         tithiBasis: o['tithiBasis'] as String? ?? 'sunrise',
         locName: o['locName'] as String? ?? 'Dindigul',
         lat: (o['lat'] as num?)?.toDouble() ?? 10.3624,

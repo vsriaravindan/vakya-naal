@@ -1,6 +1,7 @@
 import 'ashtakavarga_tables.dart';
 import 'dasha.dart';
 import 'ephemeris.dart';
+import 'l10n.dart';
 import 'names.dart';
 import 'tithi.dart';
 
@@ -38,9 +39,9 @@ class PlanetPlacement {
   final String dignity;
   final int house;
 
-  String get rasi => rasiNames[sign];
+  String get rasi => lRasi(sign);
   String get rasiScript => rasiTamil[sign];
-  String get nakshatraName => nakshatraNames[nakshatra];
+  String get nakshatraName => lNak(nakshatra);
   String get degreeText {
     final d = degree.floor();
     var m = ((degree - d) * 60).round();
@@ -270,13 +271,7 @@ class BirthChart {
 }
 
 /// Karana name for the 60-fold cycle (1..60).
-String karanaNameOf(int k) {
-  const movable = ['Bava', 'Balava', 'Kaulava', 'Taitila', 'Gara', 'Vanija', 'Vishti'];
-  if (k <= 1) return 'Kimstughna';
-  if (k >= 60) return 'Naga';
-  if (k >= 58) return const ['Shakuni', 'Chatushpada', 'Naga'][k - 58];
-  return movable[(k - 2) % 7];
-}
+String karanaNameOf(int k) => lKarana(k);
 
 // ------------------------------------------------------------------ gochara
 
@@ -330,8 +325,8 @@ class GocharaFactor {
   final double weight;
   final String phrase;
 
-  String get planetName => planetTamilNames[planet];
-  String get signName => rasiNames[sign];
+  String get planetName => lLord(planetTamilNames[planet]);
+  String get signName => lRasi(sign);
 }
 
 class GocharaReading {
@@ -373,8 +368,16 @@ class GocharaReading {
       totalWeight += w;
       if (favourable) goodWeight += w;
       final phrase = favourable
-          ? '${planetTamilNames[p]} in the ${_ordinal(house)} supports ${_houseSupport[house - 1]}.'
-          : '${planetTamilNames[p]} in the ${_ordinal(house)} strains ${_houseStrain[house - 1]}.';
+          ? trArgs('{planet} in the {house} supports {theme}.', {
+              'planet': lLord(planetTamilNames[p]),
+              'house': lOrdinal(house),
+              'theme': tr(_houseSupport[house - 1]),
+            })
+          : trArgs('{planet} in the {house} strains {theme}.', {
+              'planet': lLord(planetTamilNames[p]),
+              'house': lOrdinal(house),
+              'theme': tr(_houseStrain[house - 1]),
+            });
       factors.add(GocharaFactor(
         planet: p,
         sign: sign,
@@ -395,7 +398,7 @@ class GocharaReading {
                     ? 2
                     : 1;
     const headlines = ['Hold back', 'Go slow', 'Mixed, steady', 'Favourable', 'A strong day'];
-    final headline = headlines[stars - 1];
+    final headline = tr(headlines[stars - 1]);
     final pos = factors.where((f) => f.favourable).toList()
       ..sort((a, b) => b.weight.compareTo(a.weight));
     final neg = factors.where((f) => !f.favourable).toList()
@@ -416,20 +419,6 @@ class GocharaReading {
   }
 }
 
-String _ordinal(int n) {
-  switch (n) {
-    case 1:
-      return '1st';
-    case 2:
-      return '2nd';
-    case 3:
-      return '3rd';
-    case 12:
-      return '12th';
-    default:
-      return '${n}th';
-  }
-}
 
 /// Sade Sati status from natal Moon and the current Saturn transit.
 class SadeSatiStatus {
@@ -445,28 +434,28 @@ SadeSatiStatus sadeSatiAt(int nowMs, int natalMoonSign) {
   final t = Tithi.instance;
   final sat = t.signOf(t.longitudeAt(6, nowMs));
   final house = ((sat - natalMoonSign) + 12) % 12 + 1;
-  String label = 'Not in Sade Sati';
+  String label = tr('Not in Sade Sati');
   String tamil = '';
   var active = false;
   if (house == 12) {
     active = true;
-    label = 'Sade Sati — first phase';
+    label = tr('Sade Sati — first phase');
     tamil = 'சாடே சாதி';
   } else if (house == 1) {
     active = true;
-    label = 'Sade Sati — peak phase';
+    label = tr('Sade Sati — peak phase');
     tamil = 'சாடே சாதி';
   } else if (house == 2) {
     active = true;
-    label = 'Sade Sati — final phase';
+    label = tr('Sade Sati — final phase');
     tamil = 'சாடே சாதி';
   } else if (house == 8) {
     active = true;
-    label = 'Ashtama Sani';
+    label = tr('Ashtama Sani');
     tamil = 'அஷ்டம சனி';
   } else if (house == 4) {
     active = true;
-    label = 'Ardha Ashtama Sani';
+    label = tr('Ardha Ashtama Sani');
     tamil = 'அர்த்த அஷ்டம சனி';
   }
   return SadeSatiStatus(
