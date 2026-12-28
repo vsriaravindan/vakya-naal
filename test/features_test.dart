@@ -158,7 +158,8 @@ void main() {
       for (final d in days) {
         expect(p.rule.weekdays.contains(d.weekday), isTrue);
         expect(p.rule.nakshatras.contains(d.nakshatra), isTrue);
-        expect(d.tithi == 8 || d.tithi == 30, isFalse);
+        expect(d.tithi == 8 || d.tithi == 23 || d.tithi == 30, isFalse);
+        expect(const {4, 9, 14, 19, 24, 29}.contains(d.tithi), isFalse);
         expect(d.goodEnd, greaterThan(d.goodStart));
         expect(d.goodMinutes, greaterThanOrEqualTo(24));
         expect(d.score, inInclusiveRange(1, 5));

@@ -94,8 +94,8 @@ adb shell dumpsys package app.vakyanaal.calendar > artifacts/package.txt 2>&1
   ls artifacts/screenshots
 } > artifacts/checks.txt
 
-if ! grep -q "CalendarWidgetProvider" artifacts/package.txt || ! grep -q "MorningAlertReceiver" artifacts/package.txt || ! grep -q "PersonalAlertReceiver" artifacts/package.txt; then
-  echo "widget/alert receivers missing from package" | tee -a artifacts/integration-test.txt
+if ! grep -q "CalendarWidgetProvider" artifacts/package.txt || ! grep -q "androidx.core.content.FileProvider" artifacts/package.txt; then
+  echo "widget provider or FileProvider missing from package" | tee -a artifacts/integration-test.txt
   code=1
 fi
 if ! grep -q "DailyReceiver" artifacts/alarms.txt || ! grep -q "ChandraAlertReceiver" artifacts/alarms.txt; then

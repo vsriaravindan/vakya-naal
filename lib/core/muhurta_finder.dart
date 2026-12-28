@@ -135,9 +135,12 @@ List<MuhurtaDay> findMuhurtaDays({
     final sunset = t.sunsetFor(ms, lat, lon);
     final nextSunrise = t.sunriseFor(sunset + 12 * 3600000, lat, lon);
     final tithi = t.at(sunrise)[0];
-    if (purpose.rule.avoidTithis.contains(tithi)) continue;
-    // Avoid Amavasya (30) and Ashtami (8) unless explicitly allowed.
-    if (tithi == 8 || tithi == 30) continue;
+    // Rikta tithis (4, 9, 14 and 19, 24, 29 in both pakshas), Ashtami
+    // (8 and 23), Amavasya (30) and any purpose-specific avoid list.
+    const rikta = {4, 9, 14, 19, 24, 29};
+    if (purpose.rule.avoidTithis.contains(tithi) || rikta.contains(tithi) || tithi == 8 || tithi == 23 || tithi == 30) {
+      continue;
+    }
     final nak = t.nakshatraAt(sunrise);
     if (!purpose.rule.nakshatras.contains(nak)) continue;
     final good = pn.goodWindows(ms, sunrise, sunset, nextSunrise);
