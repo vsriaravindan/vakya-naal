@@ -134,8 +134,10 @@ def main():
         other_pkg = lambda n: not n.attrib.get('package', '').startswith(PKG)
         c = find(root, lambda n: other_pkg(n) and n.attrib.get('resource-id', '').endswith(':id/button1'))
         if c is None:
+            # Pixel Launcher's pin sheet button reads "Add to home screen";
+            # other launchers use "Add"/"ADD"/"OK" — accept any Add button.
             c = find(root, lambda n: other_pkg(n) and n.attrib.get('clickable') == 'true'
-                     and text_of(n).lower() in ('add', 'add widget', 'ok'))
+                     and 'add' in text_of(n).lower() and 'cancel' not in text_of(n).lower())
         if c is not None:
             print('TAP_DIALOG_CONFIRM', text_of(c), center(c))
             tap(c)
