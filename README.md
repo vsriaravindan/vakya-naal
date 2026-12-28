@@ -91,7 +91,8 @@ Five navigation tabs:
   notifications) and About & sources.
 
 Porutham marriage matching (ten poruthams + Kuja dosha), muhurta finder for
-seven purposes, home-screen widget, optional morning panchangam and personal
+seven purposes, home-screen widget (add it from More → Add widget to home
+screen, or from the launcher's widget list), optional morning panchangam and personal
 transit alerts, shareable Jathagam and monthly panchangam cards (image/PDF),
 JSON backup/restore, 12 added Tamil festivals with filters and “+ Vratham”,
 elder-friendly mode, good-time-now banner, Today date picker and Namakaranam

@@ -25,6 +25,9 @@ abstract class DinamPlatform {
 
   /// Opens the system document picker and returns the chosen backup text.
   Future<String?> importBackup();
+
+  /// Asks the launcher to pin the panchangam widget to the home screen.
+  Future<bool> pinWidget();
 }
 
 class NativeDinamPlatform implements DinamPlatform {
@@ -118,6 +121,17 @@ class NativeDinamPlatform implements DinamPlatform {
   }
 
   @override
+  Future<bool> pinWidget() async {
+    try {
+      return await _ch.invokeMethod<bool>('pinWidget') ?? false;
+    } on MissingPluginException {
+      return false;
+    } on PlatformException {
+      return false;
+    }
+  }
+
+  @override
   Future<String?> pickImageFile(String filesDir) async {
     final XFile? picked = await _picker.pickImage(
       source: ImageSource.gallery,
@@ -155,6 +169,8 @@ class FakeDinamPlatform implements DinamPlatform {
   final List<bool> sharedAsPdf = [];
   String exportedBackup = '';
   String? nextBackupImport;
+  bool pinWidgetResult = true;
+  int widgetPins = 0;
 
   @override
   Future<String> applyWallpaper(String path, {required bool manual}) async {
@@ -204,4 +220,10 @@ class FakeDinamPlatform implements DinamPlatform {
 
   @override
   Future<String?> importBackup() async => nextBackupImport;
+
+  @override
+  Future<bool> pinWidget() async {
+    widgetPins++;
+    return pinWidgetResult;
+  }
 }

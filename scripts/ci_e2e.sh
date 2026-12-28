@@ -85,6 +85,26 @@ adb shell run-as app.vakyanaal.calendar ls -la files > artifacts/app-files.txt 2
 adb shell run-as app.vakyanaal.calendar cat files/vakyanaal_state.json > artifacts/vakyanaal_state.json 2>&1
 adb shell dumpsys package app.vakyanaal.calendar > artifacts/package.txt 2>&1
 
+# ---------------------- home-screen widget through the real user path
+# Open the app (same install the user gets), tap 'Add widget to home screen'
+# in More, confirm the launcher dialog, then prove the widget's live text is
+# on the home screen (uiautomator) and that the provider is bound (dumpsys).
+echo "--- add the home-screen widget ---" >> artifacts/integration-test.txt
+adb shell am start -n app.vakyanaal.calendar/.MainActivity >> artifacts/install.txt 2>&1
+sleep 2
+APP_PKG=app.vakyanaal.calendar python3 scripts/ui_widget_e2e.py >> artifacts/integration-test.txt 2>&1
+widget_code=$?
+adb exec-out screencap -p > artifacts/widget-home.png
+adb shell uiautomator dump /sdcard/home.xml >/dev/null 2>&1
+adb shell cat /sdcard/home.xml > artifacts/home_ui.xml 2>&1
+adb shell dumpsys appwidget > artifacts/appwidget.txt 2>&1
+if [ "$widget_code" -ne 0 ] || ! grep -q "CalendarWidgetProvider" artifacts/appwidget.txt || ! grep -q "Rahu kalam" artifacts/home_ui.xml; then
+  echo "home-screen widget check failed (code=$widget_code)" | tee -a artifacts/integration-test.txt
+  code=1
+else
+  echo "WIDGET_OK: widget bound in appwidget service and rendering on the home screen" | tee -a artifacts/integration-test.txt
+fi
+
 {
   echo "--- alarms for Vakya Naal ---"
   grep -E "app.vakyanaal.calendar|DailyReceiver|ChandraAlertReceiver" artifacts/alarms.txt 2>/dev/null

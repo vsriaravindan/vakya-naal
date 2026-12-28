@@ -164,6 +164,32 @@ class MoreTab extends StatelessWidget {
                 ],
               ),
               _line(p),
+              _PrefHeader(
+                icon: Icons.widgets_rounded,
+                title: 'Home-screen widget',
+                subtitle: 'Today\'s tithi, nakshatra, sunrise–sunset, Rahu kalam and the first good time on your home screen.',
+              ),
+              const SizedBox(height: 8),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: GhostButton(
+                  'Add widget to home screen',
+                  key: const ValueKey('pin_widget'),
+                  dense: true,
+                  icon: Icons.add_to_home_screen_rounded,
+                  onTap: () async {
+                    final ok = await c.platform.pinWidget();
+                    if (!context.mounted) return;
+                    showToast(
+                      context,
+                      tr(ok
+                          ? 'Widget request sent — confirm on your home screen'
+                          : 'This launcher does not support widget pinning — add the widget from your launcher\'s widget list.'),
+                    );
+                  },
+                ),
+              ),
+              _line(p),
               _PrefHeader(icon: Icons.notifications_active_rounded, title: 'Chandra Ashtamam alerts', subtitle: 'A daily check at 08:00 alerts you the day before and on the day when the Moon enters the 8th from your Chandra.'),
               const SizedBox(height: 8),
               Align(

@@ -63,6 +63,9 @@ class _E2EPlatform implements DinamPlatform {
 
   @override
   Future<String?> importBackup() => _real.importBackup();
+
+  @override
+  Future<bool> pinWidget() => _real.pinWidget();
 }
 
 /// Fails fast with a readable message if a pump never completes (for example

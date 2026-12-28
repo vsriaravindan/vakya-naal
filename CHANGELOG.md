@@ -13,7 +13,9 @@ festival calendar and elder-friendly mode — all on the Vakya engine.
   tithi, nakshatra, weekday and good Gowri windows.
 - **Home-screen widget** (Vakya tithi, nakshatra/marks, Tamil month day,
   Vakya sunrise/sunset, Rahu kalam, first good time) from a Dart-precomputed
-  45-day plan with native fallback.
+  45-day plan with native fallback. More → **Add widget to home screen** pins
+  it through the launcher with a styled preview; the emulator CI flow adds
+  the widget for real and checks its live text on the home screen.
 - **Morning panchangam alert** (configurable time) and **personal transit
   alerts** at 08:05 (dasha change, Sade Sati, Sani/Guru/Rahu-Ketu peyarchi,
   janma nakshatra day, Chandra Ashtamam start) from Vakya calculations.

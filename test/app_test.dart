@@ -449,6 +449,29 @@ void main() {
     expect(find.textContaining('No observances yet.'), findsOneWidget);
   });
 
+  testWidgets('home widget button requests pin and reports the result', (tester) async {
+    final platform = FakeDinamPlatform();
+    final c = await makeController(platform: platform);
+    await pumpDinam(tester, c);
+    await tapKey(tester, 'tab_4');
+    expectClean(tester);
+    await tapKey(tester, 'pin_widget');
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(platform.widgetPins, 1);
+    expect(find.textContaining('confirm on your home screen'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle(const Duration(milliseconds: 50));
+
+    platform.pinWidgetResult = false;
+    await tapKey(tester, 'pin_widget');
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(platform.widgetPins, 2);
+    expect(find.textContaining('does not support widget pinning'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle(const Duration(milliseconds: 50));
+    expectClean(tester);
+  });
+
   testWidgets('dark mode keeps every main tab clean', (tester) async {
     final c = await makeController(prefs: PrefsData(themeMode: 'dark'));
     await pumpDinam(tester, c);

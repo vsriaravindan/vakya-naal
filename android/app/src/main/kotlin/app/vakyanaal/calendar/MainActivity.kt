@@ -1,6 +1,8 @@
 package app.vakyanaal.calendar
 
 import android.Manifest
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -121,6 +123,24 @@ class MainActivity : FlutterActivity() {
                                 pendingPermissionResult = null
                                 result.success(false)
                             }
+                        }
+                    }
+                    "pinWidget" -> {
+                        try {
+                            val mgr = AppWidgetManager.getInstance(this@MainActivity)
+                            if (Build.VERSION.SDK_INT >= 26 && mgr.isRequestPinAppWidgetSupported) {
+                                val ok = mgr.requestPinAppWidget(
+                                    ComponentName(this@MainActivity, CalendarWidgetProvider::class.java),
+                                    null,
+                                    null,
+                                )
+                                result.success(ok)
+                            } else {
+                                result.success(false)
+                            }
+                        } catch (t: Throwable) {
+                            Log.e("DinamWidget", "pin failed: ${t.message}")
+                            result.success(false)
                         }
                     }
                     else -> result.notImplemented()
