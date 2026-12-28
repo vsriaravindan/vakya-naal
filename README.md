@@ -30,10 +30,11 @@ The mark is a golden sun rising above a cream palm-leaf manuscript
 | Check | Result |
 | --- | --- |
 | `flutter analyze` | 0 issues |
-| `flutter test test/` | **105/105 passed** — 38 engine, 29 core, 9 controller, 8 app, 7 Tamil localization/UI, 14 new-feature tests |
+| `flutter test test/` | **109/109 passed** — 38 engine, 32 core, 9 controller, 9 app, 7 Tamil localization/UI, 14 new-feature tests |
+| Accuracy audit (28 Dec 2026) | 1,460/1,460 days exact vs PyJHora `vakya_panchanga` (tithi, nakshatra, yoga, karana at noon and at sunrise; Tamil month · day); 0 mismatches in a 1,460-day recomputation of Kalam/Gowri/Abhijit/Brahma/good windows; muhurta finder 7/7 purposes verified — see [`docs/ACCURACY.md`](docs/ACCURACY.md) |
 | Vakyakarana book examples | Sun, Moon, Rahu, Ketu, Mars, Venus, precession, Rasimanas and Lagna (Ex. 2, 3, 5, 7, 8, 15, 16, 22, 23, 24) match the book's worked answers within its own rounding |
 | Engine vs PyJHora 5.0.8.5 `vakya_panchanga` | 13 panchanga cases (1900–2149): tithi, nakshatra, yoga, karana exact; nine graha signs exact, degrees ≤ 0.002°; Lagna ≤ 0.01°; Vakya sunrise/sunset within 1 minute. 3 birth charts: Rasi ≤ 0.01°, Navamsa exact, Moon nakshatra/pada exact, Vimshottari (Vakya year) lords and dates, BAV & SAV exact |
-| `flutter build apk --release` | built, 52.6 MB (52,558,673 bytes); sha256 `f15e4e23724db741b32731c1c7337272d781454bdff2e710b5a255460f61509a` |
+| `flutter build apk --release` | built, 52.6 MB (52,576,125 bytes); sha256 `78379da7c837e7837a605e18eeccf36e3968e275c10eb2d9d371f2bc4239769d` |
 | Release manifest | `app.vakyanaal.calendar`, label **Vakya Naal** (Tamil launcher label **வாக்கிய நாள்**), versionName `1.2.0`, versionCode `3`, targetSdk 35, compileSdk 36; permissions SET_WALLPAPER, READ_EXTERNAL_STORAGE (≤32), RECEIVE_BOOT_COMPLETED, READ_MEDIA_IMAGES, POST_NOTIFICATIONS — **no `INTERNET`** |
 | CI `unit` job + `e2e` job (Android API 34 emulator) | **green** — [run 52104297362](https://github.com/vsriaravindan/vakya-naal/actions/runs/52104297362) on commit `1f663f2` (attempt 2 after the known live-binding hang); 55 captures (startup + 54 checkpoints, including 14 Tamil screens), real WallpaperManager apply + restore, `DailyReceiver` + `ChandraAlertReceiver` registered for `app.vakyanaal.calendar`, `vakyanaal_state.json` written by a normal launch, no crash lines in logcat |
 
@@ -92,7 +93,8 @@ Five navigation tabs:
 
 Porutham marriage matching (ten poruthams + Kuja dosha), muhurta finder for
 seven purposes, home-screen widget (add it from More → Add widget to home
-screen, or from the launcher's widget list), optional morning panchangam and personal
+screen, or from the launcher's widget list; CI pins it and checks its live
+text on the home screen), optional morning panchangam and personal
 transit alerts, shareable Jathagam and monthly panchangam cards (image/PDF),
 JSON backup/restore, 12 added Tamil festivals with filters and “+ Vratham”,
 elder-friendly mode, good-time-now banner, Today date picker and Namakaranam

@@ -42,14 +42,23 @@ class Panchangam {
     );
   }
 
+  /// Abhijit muhurta: the 8th of the 15 equal daytime muhurtas — local solar
+  /// noon ± dayLength/30 (24 minutes either side at a 12-hour day, less when
+  /// the day is shorter). Traditional rule: not observed on Wednesdays.
   Span abhijit(int sunrise, int sunset) {
     final noon = (sunrise + sunset) ~/ 2;
-    return Span('Abhijit', noon - 1440000, noon + 1440000);
+    final half = (sunset - sunrise) ~/ 30;
+    return Span('Abhijit', noon - half, noon + half);
   }
 
-  /// The last two muhurtas of the night before sunrise (96 → 48 min before).
-  Span brahmaMuhurta(int sunrise) =>
-      Span('Brahma muhurta', sunrise - 96 * 60000, sunrise - 48 * 60000);
+  /// Brahma muhurta: the last two of the 15 equal night muhurtas before
+  /// sunrise, where the night runs from the previous sunset to sunrise.
+  Span brahmaMuhurta(int sunrise, int prevSunset) {
+    var night = sunrise - prevSunset;
+    if (night <= 0) night = 12 * 3600000;
+    final muhurta = night ~/ 15;
+    return Span('Brahma muhurta', sunrise - 2 * muhurta, sunrise - muhurta);
+  }
 
   bool isAuspicious(String name) => auspicious.contains(name);
 
@@ -71,15 +80,16 @@ class Panchangam {
 
   /// Auspicious day windows: good Gowri periods, Abhijit and Brahma muhurta,
   /// with Rahu kalam, Yamagandam and Kuligai cut out and overlaps merged.
-  List<Span> goodWindows(int ms, int sunrise, int sunset, int nextSunrise) {
+  List<Span> goodWindows(int ms, int sunrise, int sunset, int nextSunrise, int prevSunset) {
     final good = <Span>[];
     final bad = <Span>[];
     final g = gowri(ms, sunrise, sunset, nextSunrise);
     for (var i = 0; i < 8; i++) {
       if (isAuspicious(g[i].name)) good.add(g[i]);
     }
-    good.add(abhijit(sunrise, sunset));
-    good.add(brahmaMuhurta(sunrise));
+    // Abhijit is not observed on Wednesdays.
+    if (weekdayIndex(ms) != 3) good.add(abhijit(sunrise, sunset));
+    good.add(brahmaMuhurta(sunrise, prevSunset));
     final (r, y, k) = kalam(ms, sunrise, sunset);
     bad.addAll([r, y, k]);
 

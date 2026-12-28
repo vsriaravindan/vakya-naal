@@ -134,6 +134,7 @@ List<MuhurtaDay> findMuhurtaDays({
     final sunrise = t.sunriseFor(ms, lat, lon);
     final sunset = t.sunsetFor(ms, lat, lon);
     final nextSunrise = t.sunriseFor(sunset + 12 * 3600000, lat, lon);
+    final prevSunset = t.sunsetFor(sunrise - 86400000, lat, lon);
     final tithi = t.at(sunrise)[0];
     // Rikta tithis (4, 9, 14 and 19, 24, 29 in both pakshas), Ashtami
     // (8 and 23), Amavasya (30) and any purpose-specific avoid list.
@@ -143,7 +144,7 @@ List<MuhurtaDay> findMuhurtaDays({
     }
     final nak = t.nakshatraAt(sunrise);
     if (!purpose.rule.nakshatras.contains(nak)) continue;
-    final good = pn.goodWindows(ms, sunrise, sunset, nextSunrise);
+    final good = pn.goodWindows(ms, sunrise, sunset, nextSunrise, prevSunset);
     if (good.isEmpty) continue;
     var total = 0;
     for (final s in good) {

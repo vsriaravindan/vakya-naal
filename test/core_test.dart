@@ -147,6 +147,46 @@ void main() {
     });
   });
 
+  group('Tamil solar calendar', () {
+    (int, int) mdAt(int y, int m, int d) {
+      final t = Tithi.instance;
+      final ms = utcMsIst(y, m, d, 12, 0);
+      return Festivals.instance.monthAndDay(t.sunriseFor(ms, lat, lon), lat, lon);
+    }
+
+    test('should follow the Tamil Nadu sunset rule for Vakya sankranti', () {
+      // Vakya Makara sankranti 15 Jan 2027 00:53 IST (before sunrise) -> Thai 1 = 15 Jan.
+      expect(mdAt(2027, 1, 14), (8, 30));
+      expect(mdAt(2027, 1, 15), (9, 1));
+      // Vakya Dhanu sankranti 16 Dec 2027 22:36 IST (after sunset) -> Margazhi 1 = 17 Dec.
+      expect(mdAt(2027, 12, 16), (7, 30));
+      expect(mdAt(2027, 12, 17), (8, 1));
+      // Vakya Simha sankranti 18 Aug 2027 00:49 IST -> Aavani 1 = 18 Aug.
+      expect(mdAt(2027, 8, 17), (3, 32));
+      expect(mdAt(2027, 8, 18), (4, 1));
+    });
+
+    test('should number every Tamil month day once, in order, for 2027-2029', () {
+      final t = Tithi.instance;
+      var prevMonth = -1, prevDay = 0;
+      for (var i = 0; i < 1095; i++) {
+        final ms = utcMsIst(2027, 1, 1, 12, 0) + i * 86400000;
+        final md = Festivals.instance.monthAndDay(t.sunriseFor(ms, lat, lon), lat, lon);
+        if (i == 0) {
+          expect(md.$2, 17); // Margazhi 17 on 1 Jan 2027
+        } else if (md.$1 == prevMonth) {
+          expect(md.$2, prevDay + 1, reason: 'Tamil day sequence at ${Tithi.local(ms)}');
+        } else {
+          expect(md.$1, (prevMonth + 1) % 12);
+          expect(md.$2, 1);
+        }
+        expect(md.$2, inInclusiveRange(1, 32));
+        prevMonth = md.$1;
+        prevDay = md.$2;
+      }
+    });
+  });
+
   group('panchangam timing', () {
     test('should place Rahu kalam, Yamagandam and Kuligai in their Sunday octants', () {
       final ms = utcMsIst(2026, 12, 27, 12, 0);
@@ -161,16 +201,20 @@ void main() {
       expect(k.$3.start - sunrise, closeTo(dayLen * 6 / 8, 2));
     });
 
-    test('should centre Abhijit 24 minutes either side of midday', () {
+    test('should centre Abhijit at midday with one-thirtieth of the day either side', () {
+      // 8000 ms day: noon 5000, half-width 8000/30 = 266.
       final ab = Panchangam.instance.abhijit(1000, 9000);
-      expect(ab.start, 5000 - 1440000);
-      expect(ab.end, 5000 + 1440000);
+      expect(ab.start, 5000 - 266);
+      expect(ab.end, 5000 + 266);
     });
 
-    test('should give Brahma muhurta as the last two muhurtas before sunrise', () {
-      final b = Panchangam.instance.brahmaMuhurta(10000000);
-      expect(b.start, 10000000 - 96 * 60000);
-      expect(b.end, 10000000 - 48 * 60000);
+    test('should give Brahma muhurta as the last two of 15 night muhurtas', () {
+      // Night of 12 h (43,200,000 ms): muhurta = 2,880,000 ms.
+      const sunrise = 100000000;
+      const prevSunset = sunrise - 12 * 3600000;
+      final b = Panchangam.instance.brahmaMuhurta(sunrise, prevSunset);
+      expect(b.start, sunrise - 2 * 2880000);
+      expect(b.end, sunrise - 2880000);
     });
 
     test('should build 16 Gowri spans starting at sunrise and sunset', () {
@@ -193,7 +237,8 @@ void main() {
       final sunrise = t.sunriseFor(ms, lat, lon);
       final sunset = t.sunsetFor(ms, lat, lon);
       final next = t.sunriseFor(ms + 86400000, lat, lon);
-      final good = Panchangam.instance.goodWindows(ms, sunrise, sunset, next);
+      final prevSunset = t.sunsetFor(sunrise - 86400000, lat, lon);
+      final good = Panchangam.instance.goodWindows(ms, sunrise, sunset, next, prevSunset);
       expect(good, isNotEmpty);
       final (rk, yk, kk) = Panchangam.instance.kalam(ms, sunrise, sunset);
       for (final w in good) {
@@ -206,7 +251,17 @@ void main() {
         expect(good[i].start, greaterThanOrEqualTo(good[i - 1].end));
       }
     });
-  });
+
+    test('should leave Abhijit out of good windows on Wednesdays', () {
+      final ms = utcMsIst(2026, 12, 30, 12, 0); // Wednesday
+      final t = Tithi.instance;
+      final sunrise = t.sunriseFor(ms, lat, lon);
+      final sunset = t.sunsetFor(ms, lat, lon);
+      final next = t.sunriseFor(sunset + 12 * 3600000, lat, lon);
+      final prevSunset = t.sunsetFor(sunrise - 86400000, lat, lon);
+      final good = Panchangam.instance.goodWindows(ms, sunrise, sunset, next, prevSunset);
+      expect(good.any((s) => s.name.contains('Abhijit')), isFalse);
+    });  });
 
   group('dasha', () {
     test('should start the Vimshottari cycle from the birth nakshatra lord', () {

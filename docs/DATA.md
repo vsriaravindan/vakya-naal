@@ -38,7 +38,7 @@ sunrise of Friday 18 Feb 3102 BCE is K = 0).
 | Cara & Rasimanas | Equinoctial shadow = 12 tan(lat); Cara per rasi 20, 16, 6⅔ vinadis per angula; 12 Rasimanas from 278, 299, 323 (III.7–10a) |
 | Lagna | udayamana method: walk the Rasimanas from the Sayana Sun (Sun + Vakya precession) for the vinadis since Vakya sunrise; subtract precession (III.10b–16a) |
 | Tithi, nakshatra, yoga, karana | Directly from the Vakya longitudes: Moon−Sun elongation / 12°; Moon / 13°20′; Sun+Moon / 13°20′; elongation / 6° (60 karanas) |
-| Tamil month / day | Sun's sidereal rasi (Mesham = Chittirai); day 1 is the civil date of the Vakya sankranti (e.g. Vakya Makara sankranti 15 Jan 2027 06:23 IST → Thai 1 = 15 Jan) |
+| Tamil month / day | Sun's sidereal rasi (Mesham = Chittirai); Tamil Nadu sunset rule: month starts on the civil day of the Vakya sankranti if it falls before that day's sunset, else the next civil day (days counted in IST civil dates). Vakya Makara sankranti 15 Jan 2027 00:53 IST → Thai 1 = 15 Jan; Vakya Dhanu sankranti 16 Dec 2027 22:36 IST → Margazhi 1 = 17 Dec. Verified 1,460/1,460 days against PyJHora `vakya_panchanga` (`docs/ACCURACY.md`) |
 | Vimshottari dasha | From the Vakya Moon's nakshatra and fraction; the Vakya / Surya Siddhanta year **365.2587565 days** |
 | Ashtakavarga | Parashari benefic-place tables via PyJHora, applied to the Vakya signs |
 | Gochara | Classical favourable-house rules (Sun 3,6,10,11; Moon 1,3,6,7,10,11; Mars 3,6,11; Mercury 2,4,6,8,10,11; Jupiter 2,5,7,9,11; Venus 1,2,3,4,5,8,9,11,12; Saturn 3,6,11; Rahu 3,6,10,11; Ketu 3,6,11) with weights Saturn 3.0, Jupiter 2.8, Rahu/Ketu 1.5, Sun/Mars 1.2, Mercury 1.0, Venus 0.8, Moon 0.6, applied to Vakya longitudes |
@@ -46,7 +46,14 @@ sunrise of Friday 18 Feb 3102 BCE is K = 0).
 The app's default panchangam basis is **Vakya sunrise** (toggle to sunset in
 Today or More). Kalam (Rahu kalam, Yamagandam, Kuligai), Abhijit, Brahma
 muhurta and Gowri use the Vakya sunrise/sunset and the weekday of the civil
-day.
+day: Kalam are fixed daytime octants; Gowri divides day and night into 8
+equal parts (weekday table matches Drik Panchang's Tamil Gowri pages);
+Abhijit is the 8th of 15 daytime muhurtas (noon ± day/30) and is not
+observed on Wednesdays; Brahma muhurta is the last two of 15 night muhurtas
+(previous sunset → sunrise); good windows are the 5 auspicious day Gowri
+periods plus Abhijit (not Wednesday) and Brahma, minus Rahu kalam, Yamagandam
+and Kuligai. Recomputed from first principles for 1,460 days with 0
+mismatches (`docs/ACCURACY.md`).
 
 ## 3. Shipped data
 

@@ -516,7 +516,8 @@ class _GoodNowBanner extends StatelessWidget {
     final sunrise = t.sunriseFor(now, c.lat, c.lon);
     final sunset = t.sunsetFor(now, c.lat, c.lon);
     final nextSunrise = t.sunriseFor(sunset + 12 * 3600000, c.lat, c.lon);
-    final good = pn.goodWindows(now, sunrise, sunset, nextSunrise);
+    final prevSunset = t.sunsetFor(sunrise - 86400000, c.lat, c.lon);
+    final good = pn.goodWindows(now, sunrise, sunset, nextSunrise, prevSunset);
     final (rk, yk, kk) = pn.kalam(now, sunrise, sunset);
     Span? active;
     Span? next;

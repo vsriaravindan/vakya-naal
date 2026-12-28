@@ -159,7 +159,7 @@ class AboutScreen extends StatelessWidget {
               Txt('Vakya is not Drik', style: displayStyle(22, color: p.ink, height: 1.05)),
               const SizedBox(height: 6),
               Txt(
-                'Vakya panchangams are traditional arithmetic almanacs, so they can differ from Drik (modern ephemeris) panchangams by hours in tithi and nakshatra and by a day on festivals. Here Makara Sankranti (Thai 1) falls on 15 Jan 2027, while Drik places it on 14 Jan 2027; on 27 Dec 2026 the Vakya tithi at sunrise and sunset is Krsna Chaturthi where Drik reads Panchami. Vakya Naal uses no Swiss Ephemeris positions: all nine grahas, sunrise/sunset and Lagna come from the Vakya rules.',
+                'Vakya panchangams are traditional arithmetic almanacs, so they can differ from Drik (modern ephemeris) panchangams by hours in tithi and nakshatra and by a day on festivals. Here Vakya Makara Sankranti is at 00:53 IST on 15 Jan 2027 and, under the Tamil Nadu sunset rule, Thai 1 is 15 Jan; Drik\'s sankranti moment is 21:07 IST on 14 Jan and its Thai 1 is also 15 Jan. On 27 Dec 2026 the Vakya tithi at sunrise and sunset is Krsna Chaturthi where Drik reads Panchami. Vakya Naal uses no Swiss Ephemeris positions: all nine grahas, sunrise/sunset and Lagna come from the Vakya rules.',
                 style: sansStyle(12.5, color: p.inkSoft, height: 1.45),
               ),
             ],

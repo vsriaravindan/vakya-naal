@@ -69,6 +69,7 @@ class _PanchangamSheetState extends State<_PanchangamSheet> {
     final sunrise = t.sunriseFor(day, c.lat, c.lon);
     final sunset = t.sunsetFor(day, c.lat, c.lon);
     final nextSunrise = t.sunriseFor(sunset + 12 * 3600000, c.lat, c.lon);
+    final prevSunset = t.sunsetFor(sunrise - 86400000, c.lat, c.lon);
     final moment = _sunset ? sunset : sunrise;
     final th = t.at(moment);
     final nak = t.nakshatraAt(moment);
@@ -78,9 +79,10 @@ class _PanchangamSheetState extends State<_PanchangamSheet> {
     final marks = Festivals.instance.forDay(day, c.lat, c.lon, sunset);
     final (rk, yk, kk) = Panchangam.instance.kalam(day, sunrise, sunset);
     final abhijit = Panchangam.instance.abhijit(sunrise, sunset);
-    final brahma = Panchangam.instance.brahmaMuhurta(sunrise);
+    final abhijitOn = Tithi.local(day).weekday != 3;
+    final brahma = Panchangam.instance.brahmaMuhurta(sunrise, prevSunset);
     final gowri = Panchangam.instance.gowri(day, sunrise, sunset, nextSunrise);
-    final good = Panchangam.instance.goodWindows(day, sunrise, sunset, nextSunrise);
+    final good = Panchangam.instance.goodWindows(day, sunrise, sunset, nextSunrise, prevSunset);
 
     return SafeArea(
       child: Align(
@@ -216,8 +218,8 @@ class _PanchangamSheetState extends State<_PanchangamSheet> {
                               const SizedBox(height: 6),
                               LedgerRow(label: 'Sunrise', value: hm(sunrise), icon: Icons.wb_twilight_rounded, dense: true),
                               LedgerRow(label: 'Sunset', value: hm(sunset), icon: Icons.nights_stay_rounded, dense: true),
-                              LedgerRow(label: 'Abhijit', value: spanText(abhijit), icon: Icons.bolt_rounded, dense: true, sub: 'Midday, 24 minutes either side of solar noon'),
-                              LedgerRow(label: 'Brahma muhurta', value: spanText(brahma), icon: Icons.auto_awesome_rounded, dense: true, sub: 'Last two muhurtas of the night'),
+                              LedgerRow(label: 'Abhijit', value: abhijitOn ? spanText(abhijit) : '—', icon: Icons.bolt_rounded, dense: true, sub: '8th of the 15 daytime muhurtas (midday ± 1/30 of the day); not on Wednesdays'),
+                              LedgerRow(label: 'Brahma muhurta', value: spanText(brahma), icon: Icons.auto_awesome_rounded, dense: true, sub: 'Last two of the 15 night muhurtas before sunrise'),
                             ],
                           ),
                         ),

@@ -15,36 +15,36 @@ class Festivals {
   Festivals._();
   static final Festivals instance = Festivals._();
 
-  /// Tamil solar month and day at the sunrise of a civil day.
+  /// Tamil solar month (0 = Chittirai .. 11 = Panguni) and day for the civil
+  /// day whose sunrise is [sunrise].
   ///
-  /// A month begins on the civil date (IST) on which the Vakya Sun enters its
-  /// rasi: if the sankranti falls on or before a day, that day is day 1. A
-  /// sankranti before sunrise therefore starts the month on that same date
-  /// (e.g. Vakya Makara sankranti 15 Jan 2027 06:23 IST -> Thai 1 = 15 Jan).
+  /// Tamil Nadu sunset rule (the rule Drik Panchang and PyJHora's
+  /// TAMIL_NADU_SUNSET_RULE use): the month begins on the civil day on which
+  /// the Sun enters its rasi if that sankranti falls before that day's
+  /// sunset; a sankranti after sunset begins the month on the next civil day.
+  /// An evening sankranti therefore moves day 1 to the next date, while a
+  /// sankranti between midnight and sunrise still makes that same date day 1.
+  /// Day numbers are counted in IST civil dates, never by dividing sunrise
+  /// timestamps (consecutive sunrises are not 24 h apart).
   (int, int) monthAndDay(int sunrise, double lat, double lon) {
     final t = Tithi.instance;
-    final local = Tithi.local(sunrise);
-    final dayDate = DateTime.utc(local.year, local.month, local.day);
-    final nextSunrise = t.sunriseFor(sunrise + 86400000, lat, lon);
-    final nextMonth = t.monthAt(nextSunrise);
-    final ingress = t.monthStartFor(nextSunrise);
-    final ingLocal = Tithi.local(ingress);
-    final ingressDate = DateTime.utc(ingLocal.year, ingLocal.month, ingLocal.day);
-    int month;
-    DateTime firstDate;
-    if (!dayDate.isBefore(ingressDate)) {
-      month = nextMonth;
-      firstDate = ingressDate;
-    } else {
-      // The month at next sunrise has not begun yet on this civil date: still
-      // the previous solar month, counted from its own sankranti.
-      month = (nextMonth + 11) % 12;
-      final prevIngress = t.monthStartFor(ingress - 86400000);
-      final pLocal = Tithi.local(prevIngress);
-      firstDate = DateTime.utc(pLocal.year, pLocal.month, pLocal.day);
+    final monthAtSunrise = t.monthAt(sunrise);
+    final span = t.monthSpanFor(sunrise);
+    int startDay(int ingress) {
+      var d = Tithi.dayStartOf(ingress);
+      if (ingress >= t.sunsetFor(ingress, lat, lon)) d += 86400000;
+      return d;
     }
-    final day = dayDate.difference(firstDate).inDays + 1;
-    return (month, day);
+
+    final today = Tithi.dayStartOf(sunrise);
+    var month = monthAtSunrise;
+    var first = startDay(span[0]);
+    final nextFirst = startDay(span[1]);
+    if (today >= nextFirst) {
+      month = (monthAtSunrise + 1) % 12;
+      first = nextFirst;
+    }
+    return (month, ((today - first) ~/ 86400000) + 1);
   }
 
   List<Mark> forDay(int dayMs, double lat, double lon, int basisMs) {

@@ -28,11 +28,26 @@ festival calendar and elder-friendly mode — all on the Vakya engine.
 - **Elder-friendly mode** (larger text, simpler Today, high contrast),
   good-time-now banner, Today date picker and Namakaranam name letters.
 
+### Fixed
+
+- **Accuracy audit (28 Dec 2026 — [`docs/ACCURACY.md`](docs/ACCURACY.md))**:
+  Tamil solar month · day now follows the Tamil Nadu sunset rule and counts
+  IST civil dates, fixing skipped/duplicated Tamil days and Vakya Margazhi 1
+  (now 17 Dec 2027; 1,460/1,460 days match PyJHora's vakya_panchanga).
+  Abhijit muhurta is now the 8th of 15 daytime muhurtas (noon ± day/30) and
+  is left out on Wednesdays; Brahma muhurta is the last two of 15 night
+  muhurtas (previous sunset → sunrise). About note corrected (Drik's Thai 1
+  is also 15 Jan 2027 under the sunset rule). More → **Add widget to home
+  screen** (launcher pin) with styled widget preview; CI now adds the widget
+  for real and checks its live text on the home screen.
+
 ### Verified
 
-- `flutter analyze`: 0 issues; `flutter test test/`: 105/105 passed.
-- Release APK: version 1.2.0+3, manifest no `INTERNET`, Tamil label வாக்கிய நாள்.
-- Android 34 emulator e2e via GitHub Actions with 64 captures.
+- `flutter analyze`: 0 issues; `flutter test test/`: 109/109 passed.
+- Release APK: version 1.2.0+3, 52,576,125 bytes, manifest no `INTERNET`,
+  Tamil label வாக்கிய நாள்.
+- Android 34 emulator e2e via GitHub Actions with 64 captures, plus
+  home-screen widget pin + render check.
 
 ## [1.1.0] — 2026-12-27
 

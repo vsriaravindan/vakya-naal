@@ -92,10 +92,11 @@ AlertPlan buildAlertPlan({
     final sunrise = t.sunriseFor(dayMs, lat, lon);
     final sunset = t.sunsetFor(dayMs, lat, lon);
     final nextSunrise = t.sunriseFor(sunset + 12 * 3600000, lat, lon);
+    final prevSunset = t.sunsetFor(sunrise - 86400000, lat, lon);
     final tithi = t.at(sunrise)[0];
     final nak = t.nakshatraAt(sunrise);
     final marks = fest.forDay(dayMs, lat, lon, prefs.tithiBasis == 'sunrise' ? sunrise : sunset);
-    final good = pn.goodWindows(dayMs, sunrise, sunset, nextSunrise);
+    final good = pn.goodWindows(dayMs, sunrise, sunset, nextSunrise, prevSunset);
     final (rk, _, _) = pn.kalam(dayMs, sunrise, sunset);
     final md = fest.monthAndDay(sunrise, lat, lon);
 

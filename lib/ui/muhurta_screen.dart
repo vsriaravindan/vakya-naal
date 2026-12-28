@@ -33,11 +33,13 @@ class _MuhurtaScreenState extends State<MuhurtaScreen> {
     final sunrise = t.sunriseFor(ms, c.lat, c.lon);
     final sunset = t.sunsetFor(ms, c.lat, c.lon);
     final nextSunrise = t.sunriseFor(sunset + 12 * 3600000, c.lat, c.lon);
+    final prevSunset = t.sunsetFor(sunrise - 86400000, c.lat, c.lon);
     final pn = Panchangam.instance;
-    final good = pn.goodWindows(ms, sunrise, sunset, nextSunrise);
+    final good = pn.goodWindows(ms, sunrise, sunset, nextSunrise, prevSunset);
     final (rk, yk, kk) = pn.kalam(ms, sunrise, sunset);
     final abhijit = pn.abhijit(sunrise, sunset);
-    final brahma = pn.brahmaMuhurta(sunrise);
+    final abhijitOn = Tithi.local(ms).weekday != 3;
+    final brahma = pn.brahmaMuhurta(sunrise, prevSunset);
     final gowri = pn.gowri(ms, sunrise, sunset, nextSunrise);
     final liveNow = _offset == 0;
     final tithi = t.at(sunset)[0];
@@ -149,7 +151,7 @@ class _MuhurtaScreenState extends State<MuhurtaScreen> {
               LedgerRow(label: 'Rahu kalam', value: spanText(rk), icon: Icons.block_rounded, valueColor: p.bad, dense: true),
               LedgerRow(label: 'Yamagandam', value: spanText(yk), icon: Icons.timelapse_rounded, dense: true),
               LedgerRow(label: 'Kuligai', value: spanText(kk), icon: Icons.hourglass_bottom_rounded, dense: true),
-              LedgerRow(label: 'Abhijit', value: spanText(abhijit), icon: Icons.bolt_rounded, sub: 'Always good for beginnings — except when it falls inside Rahu kalam, which is removed above', dense: true),
+              LedgerRow(label: 'Abhijit', value: abhijitOn ? spanText(abhijit) : '—', icon: Icons.bolt_rounded, sub: '8th of the 15 daytime muhurtas (midday ± 1/30 of the day); not on Wednesdays', dense: true),
               LedgerRow(label: 'Brahma muhurta', value: spanText(brahma), icon: Icons.auto_awesome_rounded, sub: 'Best for study, japa and starting the day', dense: true),
             ],
           ),
