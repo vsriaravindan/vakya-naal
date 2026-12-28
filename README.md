@@ -36,11 +36,12 @@ The mark is a golden sun rising above a cream palm-leaf manuscript
 | Engine vs PyJHora 5.0.8.5 `vakya_panchanga` | 13 panchanga cases (1900–2149): tithi, nakshatra, yoga, karana exact; nine graha signs exact, degrees ≤ 0.002°; Lagna ≤ 0.01°; Vakya sunrise/sunset within 1 minute. 3 birth charts: Rasi ≤ 0.01°, Navamsa exact, Moon nakshatra/pada exact, Vimshottari (Vakya year) lords and dates, BAV & SAV exact |
 | `flutter build apk --release` | built, 52.6 MB (52,576,125 bytes); sha256 `78379da7c837e7837a605e18eeccf36e3968e275c10eb2d9d371f2bc4239769d` |
 | Release manifest | `app.vakyanaal.calendar`, label **Vakya Naal** (Tamil launcher label **வாக்கிய நாள்**), versionName `1.2.0`, versionCode `3`, targetSdk 35, compileSdk 36; permissions SET_WALLPAPER, READ_EXTERNAL_STORAGE (≤32), RECEIVE_BOOT_COMPLETED, READ_MEDIA_IMAGES, POST_NOTIFICATIONS — **no `INTERNET`** |
-| CI `unit` job + `e2e` job (Android API 34 emulator) | **green** — [run 52104297362](https://github.com/vsriaravindan/vakya-naal/actions/runs/52104297362) on commit `1f663f2` (attempt 2 after the known live-binding hang); 55 captures (startup + 54 checkpoints, including 14 Tamil screens), real WallpaperManager apply + restore, `DailyReceiver` + `ChandraAlertReceiver` registered for `app.vakyanaal.calendar`, `vakyanaal_state.json` written by a normal launch, no crash lines in logcat |
+| CI `unit` job + `e2e` job (Android API 34 emulator) | **green** — [run 52221898499](https://github.com/vsriaravindan/vakya-naal/actions/runs/52221898499) on commit `2f9ed70`; 64 in-app captures (including 14 Tamil screens) plus `65_widget_home.png`, the real Android 34 home screen after **More → Add widget to home screen** (live text verified via uiautomator and `dumpsys appwidget`), real WallpaperManager apply + restore, `DailyReceiver` + `ChandraAlertReceiver` registered for `app.vakyanaal.calendar`, `vakyanaal_state.json` written by a normal launch, no crash lines in logcat |
 
 Screens from the emulator run are committed under [`shots/e2e/`](shots/e2e)
 (64 in-app rendered captures: startup frame + 63 checkpoints, including 14
-Tamil screens and the 1.2 features). Release notes: [`docs/RELEASE-1.2.0.md`](docs/RELEASE-1.2.0.md).
+Tamil screens and the 1.2 features, plus `65_widget_home.png` — the actual
+home screen with the pinned panchangam widget). Release notes: [`docs/RELEASE-1.2.0.md`](docs/RELEASE-1.2.0.md).
 Full method and sources: [`docs/DATA.md`](docs/DATA.md).
 
 ## Vakya vs Drik — what changes

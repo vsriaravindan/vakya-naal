@@ -14,6 +14,7 @@ nothing stays running after a job.
 The e2e job uploads `artifacts/`:
 
 - `screenshots/*.png` — one real capture per checkpoint (64 captures,
+- `widget-home.png` — real emulator home screen after pinning the panchangam widget via More → Add widget to home screen, plus `home_ui.xml`, `appwidget.txt` and `widget_step*.xml`,
   rendered in-app via `RepaintBoundary` and pulled with `run-as`),
 - `integration-test.txt`, `logcat*.txt`, `alarms.txt`, `wallpaper.txt`,
   `app-files.txt`, `vakyanaal_state.json`, `checks.txt`.
